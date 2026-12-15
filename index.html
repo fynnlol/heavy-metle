@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Heavy Metle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
       --font-display: "Times New Roman", Times, serif;
@@ -458,6 +459,10 @@
       color: var(--text-secondary);
       font-weight: 500;
     }
+    .hm-theme-chip:not(.active) {
+      border-color: #ffffff;
+      outline: 1px solid #ffffff;
+    }
     .hm-theme-chip.active {
       background-color: var(--accent-primary);
       border-color: var(--accent-primary);
@@ -486,6 +491,49 @@
       border-radius: 0;
       padding: 16px;
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    /* In-App Source Code Editor Drawer / Modal */
+    .hm-code-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(0, 0, 0, 0.78);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .hm-code-panel {
+      width: 100%;
+      max-width: 780px;
+      height: 100%;
+      background-color: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 10px;
+      box-shadow: -18px 0 42px rgba(0, 0, 0, 0.55);
+    }
+    .hm-code-textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 260px;
+      resize: none;
+      padding: 10px 12px;
+      background-color: var(--bg-surface-2);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+    .hm-code-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 1px var(--accent-primary);
     }
 
     /* Responsive Helpers */
@@ -568,7 +616,6 @@
         </nav>
 
         <button type="button" class="hm-btn" data-action="quick-theme" aria-label="Toggle Light or Dark Theme">
-          <span id="quick-theme-icon">&#9728;&#65039;</span>
           <span id="quick-theme-label">Light</span>
         </button>
 
@@ -610,7 +657,7 @@
             Give Up
           </button>
           <button type="button" class="hm-btn" data-action="new-round">
-            New Mystery Band
+            Go again
           </button>
         </div>
       </div>
@@ -632,7 +679,7 @@
               class="hm-input"
               autocomplete="off"
               spellcheck="false"
-              placeholder="Search among 480 bands (e.g., Black Sabbath, Death, Bathory, Slayer)..."
+              placeholder="Name a band"
             />
             <div id="autocomplete-dropdown" class="hm-dropdown hm-hidden"></div>
           </div>
@@ -644,16 +691,12 @@
         <!-- Clue Legend -->
         <div id="match-legend" class="flex-row-wrap hm-text-secondary" style="padding-top: 8px; border-top: 1px solid var(--border-subtle); font-size: 11.5px; gap: 14px;">
           <span style="display: inline-flex; align-items: center; gap: 6px;">
-            <span class="tile-green" style="width: 12px; height: 12px; display: inline-block;"></span>
+            <span style="width: 12px; height: 12px; display: inline-block; background-color: #02dd1d; border: 1.5px solid #02dd1d;"></span>
             <span>Exact</span>
           </span>
           <span id="legend-yellow-item" style="display: inline-flex; align-items: center; gap: 6px;">
-            <span class="tile-yellow" style="width: 12px; height: 12px; display: inline-block;"></span>
+            <span style="width: 12px; height: 12px; display: inline-block; background-color: #ffbf00; border: 1.5px solid #ffbf00;"></span>
             <span>Close</span>
-          </span>
-          <span style="display: inline-flex; align-items: center; gap: 6px;">
-            <span class="tile-grey" style="width: 12px; height: 12px; display: inline-block;"></span>
-            <span>Miss</span>
           </span>
         </div>
       </div>
@@ -820,16 +863,15 @@
 
     <!-- ==================== 3. DATA VIEW ==================== -->
     <section id="view-data" class="hm-hidden" style="display: flex; flex-direction: column; gap: 12px;">
-      <div class="hm-panel" style="padding: 32px 20px; text-align: center;">
+      <div class="hm-panel" style="padding: 28px 16px; text-align: center;">
         <h2 class="hm-section-title">Coming Soon</h2>
       </div>
 
-      <!-- Existing Player Data markup preserved below (hidden) -->
-      <div class="hm-hidden" aria-hidden="true">
+      <div id="data-dormant-archive" class="hm-hidden" aria-hidden="true">
         <div class="hm-panel" style="padding: 14px; display: flex; flex-direction: column; gap: 12px;">
           <div class="flex-between">
             <div>
-              <h2 class="hm-section-title">Player Data</h2>
+              <h2 class="hm-section-title">Player Data &amp; Archive</h2>
             </div>
             <div class="flex-row-wrap">
               <button type="button" class="hm-btn" data-action="export-data">Export JSON</button>
@@ -907,11 +949,7 @@
           <div style="max-width: 680px;">
             <div class="flex-row-wrap" style="margin-bottom: 3px;">
               <strong style="font-size: 13.5px;">Lock Database During Game</strong>
-              <span class="hm-pill-accent">Default: On</span>
             </div>
-            <p class="hm-text-secondary" style="margin: 0; font-size: 12px;">
-              Locks the Band Database once you submit your first guess in an active round until the round ends or you forfeit.
-            </p>
           </div>
           <button type="button" id="toggle-lock-database" class="hm-btn hm-btn-accent" data-action="toggle-pref" data-pref="lockDatabaseDuringGame" role="switch" aria-checked="true">
             On
@@ -923,10 +961,9 @@
           <div style="max-width: 680px;">
             <div class="flex-row-wrap" style="margin-bottom: 3px;">
               <strong style="font-size: 13.5px;">Hard Mode</strong>
-              <span class="hm-pill-accent">5 Guesses</span>
             </div>
             <p class="hm-text-secondary" style="margin: 0; font-size: 12px;">
-              Disables autocomplete suggestions, disables yellow clues so close matches evaluate as no match, and sets the guess limit to 5.
+              Makes it HARD!!!
             </p>
           </div>
           <button type="button" id="toggle-hard-mode" class="hm-btn" data-action="toggle-pref" data-pref="hardMode" role="switch" aria-checked="false">
@@ -945,9 +982,6 @@
             </button>
             <button type="button" id="btn-theme-light" class="hm-btn" data-action="set-theme" data-theme="light">
               Light Mode
-            </button>
-            <button type="button" id="btn-theme-system" class="hm-btn" data-action="set-theme" data-theme="system">
-              System
             </button>
           </div>
         </div>
@@ -975,9 +1009,6 @@
 
         <!-- Reset Preferences -->
         <div class="flex-between" style="padding-top: 10px; border-top: 1px solid var(--border-subtle);">
-          <span class="hm-text-muted" style="font-size: 11.5px;">
-            Restore default settings.
-          </span>
           <button type="button" class="hm-btn hm-btn-danger" data-action="reset-preferences">
             Reset Preferences
           </button>
@@ -995,12 +1026,11 @@
       </div>
       <div class="hm-text-secondary" style="font-size: 13px; line-height: 1.55; display: flex; flex-direction: column; gap: 8px;">
         <p style="margin: 0;">
-          Guess the band in <strong style="color: var(--text-primary);">10</strong> tries (Normal) or <strong style="color: var(--text-primary);">5</strong> tries (Hard). New guesses show at the top.
+          Guess the band in <strong style="color: var(--text-primary);">10</strong> tries (Normal) or <strong style="color: var(--text-primary);">5</strong> tries (Hard).
         </p>
         <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px;">
           <li><strong style="color: var(--text-primary);">Green:</strong> Exact match.</li>
-          <li><strong style="color: var(--text-primary);">Yellow:</strong> Close match (off in Hard Mode).</li>
-          <li><strong style="color: var(--text-primary);">Grey:</strong> Miss.</li>
+          <li><strong style="color: var(--text-primary);">Yellow:</strong> Close match.</li>
           <li><strong style="color: var(--text-primary);">Year arrows:</strong> <strong>&#8593;</strong> means newer band; <strong>&#8595;</strong> means older band.</li>
           <li><strong style="color: var(--text-primary);">Tags:</strong> Bold italic = match; strikethrough = miss.</li>
         </ul>
@@ -1016,6 +1046,9 @@
   <script>
     (function () {
       "use strict";
+
+      // Capture pristine initial document markup for live editor reload/reset
+      const INITIAL_HTML_SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 
       // =========================================================================
       // 1. CONSTANTS & LAND-BORDER GRAPH
@@ -1091,7 +1124,7 @@
       };
 
       // =========================================================================
-      // 2. DEDUPLICATED METAL BAND CATALOG (EXCLUDING REQUESTED NU-METAL ACTS)
+      // 2. METAL BAND CATALOG
       // [Name, Subgenres[], ParentGenres[], Country, Debut, Active, Themes[], PopularRelease, Bio]
       // =========================================================================
       const RAW_BAND_DATA = [
@@ -2040,7 +2073,6 @@
       // =========================================================================
       // 2B. FAMILY-BASED GENRE COLOR CODING & STRICT HIERARCHICAL FILTERING
       // =========================================================================
-      // Each genre family uses a single consistent color across all of its subgenres.
       const GENRE_FAMILY_COLORS = {
         death: {
           darkBg: "#5c0916",
@@ -2516,7 +2548,7 @@
       if (typeof prefs.hardMode !== "boolean") {
         prefs.hardMode = Boolean(prefs.hardMode);
       }
-      if (!["dark", "light", "system"].includes(prefs.theme)) {
+      if (!["dark", "light"].includes(prefs.theme)) {
         prefs.theme = "dark";
       }
       if (typeof prefs.compactRows !== "boolean") {
@@ -2638,7 +2670,6 @@
         }
       }
 
-      // Ensure any finished round already in state has its score recorded once
       syncRoundCompletionRecord(dailyState, "daily");
       syncRoundCompletionRecord(unlimitedState, "unlimited");
       persistAllState();
@@ -2661,59 +2692,6 @@
         if (!prefs.lockDatabaseDuringGame) return false;
         const round = getCurrentRound();
         return round.status === "playing" && round.guesses.length >= 1;
-      }
-
-      function recordCompletedRound(round, outcomeType) {
-        if (!round || !round.roundId) return;
-        if (playerData.recordedRoundIds.includes(round.roundId)) return;
-
-        const target = BANDS[round.targetId] || BANDS[0];
-        const maxGuesses = getMaxGuesses();
-        const guessesUsed = Array.isArray(round.guesses) ? round.guesses.length : 0;
-        const isWin = outcomeType === "won";
-        const modeBucket = prefs.hardMode ? "hard" : "normal";
-
-        playerData.recordedRoundIds.push(round.roundId);
-        if (playerData.recordedRoundIds.length > 250) {
-          playerData.recordedRoundIds = playerData.recordedRoundIds.slice(-250);
-        }
-
-        playerData.totalGames += 1;
-        playerData.modeStats[modeBucket].played += 1;
-
-        if (isWin) {
-          playerData.totalWins += 1;
-          playerData.currentStreak += 1;
-          if (playerData.currentStreak > playerData.maxStreak) {
-            playerData.maxStreak = playerData.currentStreak;
-          }
-          playerData.winGuessCounts.push(guessesUsed);
-          const gKey = String(guessesUsed);
-          playerData.guessDistribution[gKey] = (Number(playerData.guessDistribution[gKey]) || 0) + 1;
-          playerData.modeStats[modeBucket].wins += 1;
-        } else {
-          playerData.currentStreak = 0;
-        }
-
-        playerData.history.unshift({
-          id: `${round.roundId}-${Date.now()}`,
-          date: new Date().toLocaleDateString(),
-          bandName: target.name,
-          bandId: target.id,
-          mode: `${gameMode === "daily" ? "Daily" : "Unlimited"} • ${prefs.hardMode ? "Hard" : "Normal"}`,
-          guessesUsed,
-          maxGuesses,
-          outcome: outcomeType
-        });
-
-        if (playerData.history.length > 100) {
-          playerData.history = playerData.history.slice(0, 100);
-        }
-
-        saveJson(STORAGE_KEYS.PLAYER_DATA, playerData);
-        if (activeTab === "data") {
-          renderDataTab();
-        }
       }
 
       function toggleBookmarkBand(bandName) {
@@ -2859,13 +2837,7 @@
 
       function applyTheme() {
         const root = document.documentElement;
-        let effectiveDark = true;
-        if (prefs.theme === "light") {
-          effectiveDark = false;
-        } else if (prefs.theme === "system") {
-          effectiveDark =
-            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        }
+        const effectiveDark = prefs.theme !== "light";
 
         if (effectiveDark) {
           root.classList.add("dark");
@@ -2875,12 +2847,22 @@
           root.classList.remove("dark");
         }
 
-        const iconEl = document.getElementById("quick-theme-icon");
         const labelEl = document.getElementById("quick-theme-label");
-        if (iconEl) iconEl.textContent = effectiveDark ? "\u2600\uFE0F" : "\uD83C\uDF19";
+        const quickBtn = document.querySelector('[data-action="quick-theme"]');
         if (labelEl) labelEl.textContent = effectiveDark ? "Light" : "Dark";
+        if (quickBtn) {
+          if (effectiveDark) {
+            quickBtn.style.backgroundColor = "#ffffff";
+            quickBtn.style.borderColor = "#ffffff";
+            quickBtn.style.color = "#000000";
+          } else {
+            quickBtn.style.backgroundColor = "#000000";
+            quickBtn.style.borderColor = "#000000";
+            quickBtn.style.color = "#ffffff";
+          }
+        }
 
-        ["dark", "light", "system"].forEach((choice) => {
+        ["dark", "light"].forEach((choice) => {
           const btn = document.getElementById(`btn-theme-${choice}`);
           if (!btn) return;
           btn.classList.toggle("hm-btn-accent", prefs.theme === choice);
@@ -2941,8 +2923,6 @@
         updateTabUI();
         if (activeTab === "database") {
           renderBandDatabase();
-        } else if (activeTab === "data") {
-          renderDataTab();
         }
       }
 
@@ -3022,49 +3002,22 @@
         const submitBtn = document.getElementById("btn-submit-guess");
         if (input) {
           input.disabled = isFinished;
-          input.placeholder = isFinished
-            ? "Round complete — start a New Mystery Band."
-            : prefs.hardMode
-              ? "Type exact band name from memory..."
-              : "Search among 480 bands (e.g., Black Sabbath, Death, Bathory, Slayer)...";
+          input.placeholder = "Name a band";
         }
         if (submitBtn) {
           submitBtn.disabled = isFinished;
         }
 
-        renderOutcomeCard();
+        renderOutcomeBanner();
+        renderGuessesBoard();
+        updateTabUI();
       }
 
-      function buildShareText() {
+      function renderOutcomeBanner() {
         const round = getCurrentRound();
-        const target = getTargetBand();
-        const maxGuesses = getMaxGuesses();
-        const score = round.status === "won" ? `${round.guesses.length}/${maxGuesses}` : `X/${maxGuesses}`;
-        const modeTag = gameMode === "daily" ? `Daily ${todayKey}` : "Unlimited";
-        const hardTag = prefs.hardMode ? " [HARD]" : "";
-
-        const lines = round.guesses.map((id) => {
-          const b = BANDS[id];
-          if (!b) return "\u2B1B\u2B1B\u2B1B\u2B1B\u2B1B\u2B1B";
-          const ev = evaluateGuess(b, target);
-          const sq = (st) => (st === "green" ? "\uD83D\uDFE9" : st === "yellow" ? "\uD83D\uDFE8" : "\u2B1B");
-          return [
-            b.id === target.id ? "\uD83D\uDFE9" : "\u2B1B",
-            sq(ev.genreStatus),
-            sq(ev.countryStatus),
-            sq(ev.yearStatus),
-            sq(ev.activeStatus),
-            sq(ev.themeStatus)
-          ].join("");
-        });
-
-        return `Heavy Metle (${modeTag}${hardTag}) ${score}\nTarget: ${target.name}\n` + lines.join("\n");
-      }
-
-      function renderOutcomeCard() {
         const card = document.getElementById("round-outcome-card");
         if (!card) return;
-        const round = getCurrentRound();
+
         if (round.status === "playing") {
           card.classList.add("hm-hidden");
           card.innerHTML = "";
@@ -3072,145 +3025,138 @@
         }
 
         const target = getTargetBand();
-        const maxGuesses = getMaxGuesses();
         const isWon = round.status === "won";
-        const isGivenUp = round.status === "gave_up";
+        const isGiveUp = round.status === "gave_up";
 
-        const heading = isWon
-          ? `Identified: ${escapeHtml(target.name)}`
-          : isGivenUp
-            ? `Forfeited — Mystery Band: ${escapeHtml(target.name)}`
-            : `Out of Guesses — Mystery Band: ${escapeHtml(target.name)}`;
-
-        const subtitle = isWon
-          ? `Solved in ${round.guesses.length} of ${maxGuesses} guesses.`
-          : `Used ${round.guesses.length} of ${maxGuesses} guesses.`;
+        const titleText = isWon
+          ? `Solved in ${round.guesses.length} ${round.guesses.length === 1 ? "guess" : "guesses"}`
+          : isGiveUp
+            ? "Round forfeited"
+            : "Out of guesses";
 
         card.classList.remove("hm-hidden");
         card.innerHTML = `
-          <div class="flex-between" style="gap: 12px;">
-            <div>
-              <h2 class="hm-outcome-title">${heading}</h2>
-              <p class="hm-text-secondary" style="margin: 3px 0 0 0; font-size: 12.5px;">${escapeHtml(subtitle)}</p>
-              <p class="hm-text-muted" style="margin: 4px 0 0 0; font-size: 11.5px;">
-                ${escapeHtml(target.genres.join(", "))} &bull; ${escapeHtml(target.country)} &bull; Debut ${target.debut} &bull; Active: ${target.active}
-              </p>
+          <div class="flex-between" style="align-items: flex-start; gap: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+              <h2 class="hm-outcome-title">${escapeHtml(titleText)}</h2>
+              <div style="font-size: 13.5px;">
+                Band: <strong>${escapeHtml(target.name)}</strong>
+                <span class="hm-text-secondary">
+                  (${escapeHtml(target.country)} &bull; ${escapeHtml(String(target.debut))} &bull; ${escapeHtml(target.genres.join(", "))})
+                </span>
+              </div>
+              ${
+                target.popularRelease
+                  ? `<div class="hm-text-secondary" style="font-size: 12px;">Notable release: <strong>${escapeHtml(target.popularRelease)}</strong></div>`
+                  : ""
+              }
             </div>
             <div class="flex-row-wrap">
               <button type="button" class="hm-btn" data-action="open-band-profile" data-band-id="${target.id}">
-                View Band Dossier
-              </button>
-              <button type="button" class="hm-btn" data-action="share-result">
-                Copy Result
+                Band Dossier
               </button>
               <button type="button" class="hm-btn hm-btn-accent" data-action="new-round">
-                Play Again
+                Go again
               </button>
             </div>
           </div>
         `;
       }
 
-      function renderGenreClueHtml(ev, hard) {
-        if (!ev.genreItems.length) {
-          return `<span class="hm-text-muted">&mdash;</span>`;
-        }
-        return `<div style="display: flex; flex-wrap: wrap; gap: 3px; justify-content: center;">${ev.genreItems
-          .map((item) => {
-            const safe = escapeHtml(item.label);
-            if (hard) {
-              return `<span>${safe}</span>`;
-            }
-            if (item.isExactSub) {
-              return `<strong><em>${safe}</em></strong>`;
-            }
-            if (ev.hasParentOverlap) {
-              return `<em>${safe}</em>`;
-            }
-            return `<del style="opacity: 0.85;">${safe}</del>`;
-          })
-          .join(", ")}</div>`;
+      function statusToTileClass(status) {
+        if (status === "green") return "tile-green";
+        if (status === "yellow") return "tile-yellow";
+        return "tile-grey";
       }
 
-      function renderThemeClueHtml(ev, hard) {
-        if (!ev.themeItems.length) {
-          return `<span class="hm-text-muted">&mdash;</span>`;
-        }
-        return `<div style="display: flex; flex-wrap: wrap; gap: 3px; justify-content: center;">${ev.themeItems
-          .map((item) => {
-            const safe = escapeHtml(item.label);
-            if (hard) {
-              return `<span>${safe}</span>`;
-            }
-            if (item.matched) {
-              return `<strong><em>${safe}</em></strong>`;
-            }
-            return `<del style="opacity: 0.85;">${safe}</del>`;
-          })
-          .join(", ")}</div>`;
-      }
-
-      function renderGuessesLedger(animateNewest) {
-        const container = document.getElementById("guesses-container");
-        const emptyState = document.getElementById("guesses-empty-state");
-        if (!container) return;
-
+      function renderGuessesBoard() {
         const round = getCurrentRound();
         const target = getTargetBand();
-        const hard = Boolean(prefs.hardMode);
-        const compactClass = prefs.compactRows ? " compact" : "";
+        const container = document.getElementById("guesses-container");
+        const emptyEl = document.getElementById("guesses-empty-state");
+        if (!container || !emptyEl) return;
 
         if (!round.guesses.length) {
           container.innerHTML = "";
-          if (emptyState) emptyState.classList.remove("hm-hidden");
+          emptyEl.classList.remove("hm-hidden");
           return;
         }
-        if (emptyState) emptyState.classList.add("hm-hidden");
 
-        // Newest-first order
-        const newestFirst = round.guesses.slice().reverse();
+        emptyEl.classList.add("hm-hidden");
+        const compactClass = prefs.compactRows ? "compact" : "";
+
+        const newestFirst = round.guesses
+          .map((gId, idx) => ({ band: BANDS[gId], guessNumber: idx + 1 }))
+          .filter((item) => Boolean(item.band))
+          .reverse();
 
         container.innerHTML = newestFirst
-          .map((bandId, idx) => {
-            const guessBand = BANDS[bandId];
-            if (!guessBand) return "";
-            const ev = evaluateGuess(guessBand, target);
-            const isExactBand = guessBand.id === target.id;
-            const animClass = animateNewest && idx === 0 ? " row-reveal" : "";
+          .map(({ band, guessNumber }, idx) => {
+            const ev = evaluateGuess(band, target);
+            const isExactBand = band.id === target.id;
+            const animClass = idx === 0 ? "row-reveal" : "";
 
-            const bandTileClass = isExactBand ? "tile-green" : "tile-grey";
-            const genreTileClass = `tile-${ev.genreStatus}`;
-            const countryTileClass = `tile-${ev.countryStatus}`;
-            const yearTileClass = `tile-${ev.yearStatus}`;
-            const activeTileClass = `tile-${ev.activeStatus}`;
-            const themeTileClass = `tile-${ev.themeStatus}`;
+            const subgenreChips = ev.genreItems
+              .map((item) => {
+                if (ev.genreStatus === "green") {
+                  return `<span style="font-weight: 700; font-style: italic;">${escapeHtml(item.label)}</span>`;
+                }
+                if (ev.genreStatus === "yellow") {
+                  if (item.isExactSub) {
+                    return `<span style="font-weight: 700; font-style: italic;">${escapeHtml(item.label)}</span>`;
+                  }
+                  return `<span>${escapeHtml(item.label)}</span>`;
+                }
+                return `<span style="text-decoration: line-through; opacity: 0.78;">${escapeHtml(item.label)}</span>`;
+              })
+              .join('<span style="opacity: 0.65;">, </span>');
+
+            const yearDisplay = ev.arrow
+              ? `<span style="font-size: 15px; font-weight: 800; line-height: 1.05;">${ev.arrow}</span><span class="hm-tabular" style="font-weight: 700;">${escapeHtml(String(band.debut))}</span>`
+              : `<span class="hm-tabular" style="font-weight: 700;">${escapeHtml(String(band.debut))}</span>`;
+
+            const activeDisplay = `<span style="font-weight: 700;">${escapeHtml(band.active)}</span>`;
+
+            const themeChips = ev.themeItems
+              .map((item) => {
+                if (ev.themeStatus === "green" || item.matched) {
+                  return `<span style="font-weight: 700; font-style: italic;">${escapeHtml(item.label)}</span>`;
+                }
+                return `<span style="text-decoration: line-through; opacity: 0.78;">${escapeHtml(item.label)}</span>`;
+              })
+              .join('<span style="opacity: 0.65;">, </span>');
 
             return `
-              <div class="hm-grid-6${animClass}">
-                <div class="hm-tile ${bandTileClass}${compactClass}">
-                  <button type="button" data-action="open-band-profile" data-band-id="${guessBand.id}" style="background: none; border: none; padding: 0; color: inherit; font-weight: 700; font-size: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;">
-                    ${escapeHtml(guessBand.name)}
-                  </button>
+              <div class="hm-grid-6 ${animClass}">
+                <button
+                  type="button"
+                  class="hm-tile ${compactClass} ${isExactBand ? "tile-green" : "hm-control"}"
+                  style="cursor: pointer; font-weight: 700;"
+                  data-action="open-band-profile"
+                  data-band-id="${band.id}"
+                  title="Inspect ${escapeHtml(band.name)}"
+                >
+                  <span>#${guessNumber} ${escapeHtml(band.name)}</span>
+                </button>
+
+                <div class="hm-tile ${compactClass} ${statusToTileClass(ev.genreStatus)}">
+                  <div style="line-height: 1.3;">${subgenreChips}</div>
                 </div>
 
-                <div class="hm-tile ${genreTileClass}${compactClass}">
-                  ${renderGenreClueHtml(ev, hard)}
+                <div class="hm-tile ${compactClass} ${statusToTileClass(ev.countryStatus)}">
+                  <span style="font-weight: 700;">${escapeHtml(band.country)}</span>
                 </div>
 
-                <div class="hm-tile ${countryTileClass}${compactClass}" style="font-weight: 600;">
-                  ${escapeHtml(guessBand.country)}
+                <div class="hm-tile ${compactClass} ${statusToTileClass(ev.yearStatus)}">
+                  ${yearDisplay}
                 </div>
 
-                <div class="hm-tile ${yearTileClass}${compactClass} hm-tabular" style="font-weight: 700;">
-                  <span>${guessBand.debut}${ev.arrow ? ` <span style="font-size: 13px;">${ev.arrow}</span>` : ""}</span>
+                <div class="hm-tile ${compactClass} ${statusToTileClass(ev.activeStatus)}">
+                  ${activeDisplay}
                 </div>
 
-                <div class="hm-tile ${activeTileClass}${compactClass}" style="font-weight: 700;">
-                  ${escapeHtml(guessBand.active)}
-                </div>
-
-                <div class="hm-tile ${themeTileClass}${compactClass}">
-                  ${renderThemeClueHtml(ev, hard)}
+                <div class="hm-tile ${compactClass} ${statusToTileClass(ev.themeStatus)}">
+                  <div style="line-height: 1.3;">${themeChips || '<span style="opacity: 0.75;">&mdash;</span>'}</div>
                 </div>
               </div>
             `;
@@ -3231,13 +3177,13 @@
         dropdownIndex = -1;
       }
 
-      function renderAutocompleteDropdown() {
+      function updateAutocomplete() {
         const dd = document.getElementById("autocomplete-dropdown");
         const input = document.getElementById("guess-input");
         if (!dd || !input) return;
 
         const round = getCurrentRound();
-        if (round.status !== "playing" || prefs.hardMode) {
+        if (prefs.hardMode || round.status !== "playing") {
           hideAutocomplete();
           return;
         }
@@ -3249,7 +3195,14 @@
         }
 
         const guessedSet = new Set(round.guesses);
-        const matches = BANDS.filter((b) => !guessedSet.has(b.id) && normText(b.name).includes(q)).slice(0, 10);
+        const matches = BANDS.filter((b) => {
+          if (guessedSet.has(b.id)) return false;
+          return (
+            normText(b.name).includes(q) ||
+            normText(b.country).includes(q) ||
+            b.genres.some((g) => normText(g).includes(q))
+          );
+        }).slice(0, 8);
 
         if (!matches.length) {
           hideAutocomplete();
@@ -3257,85 +3210,108 @@
         }
 
         dropdownMatches = matches;
-        if (dropdownIndex >= matches.length) dropdownIndex = 0;
+        dropdownIndex = 0;
 
-        dd.classList.remove("hm-hidden");
         dd.innerHTML = matches
-          .map((b, i) => {
-            const sel = i === dropdownIndex ? " selected" : "";
-            return `
-              <button type="button" class="hm-dd-item${sel}" data-action="pick-autocomplete" data-band-name="${escapeHtml(b.name)}">
-                <span style="font-weight: 700; font-size: 12.5px;">${escapeHtml(b.name)}</span>
-                <span class="hm-text-muted hm-tabular" style="font-size: 11px;">${escapeHtml(b.country)} &bull; ${b.debut}</span>
-              </button>
-            `;
-          })
+          .map(
+            (band, idx) => `
+            <button
+              type="button"
+              class="hm-dd-item ${idx === 0 ? "selected" : ""}"
+              data-action="pick-autocomplete"
+              data-band-id="${band.id}"
+            >
+              <div>
+                <div style="font-weight: 700; font-size: 13px;">${escapeHtml(band.name)}</div>
+                <div class="hm-text-muted" style="font-size: 11px;">${escapeHtml(band.genres.join(", "))}</div>
+              </div>
+              <div class="hm-text-secondary hm-tabular" style="font-size: 11.5px; white-space: nowrap;">
+                ${escapeHtml(band.country)} &bull; ${escapeHtml(String(band.debut))}
+              </div>
+            </button>
+          `
+          )
           .join("");
+        dd.classList.remove("hm-hidden");
       }
 
-      function submitGuess(rawName) {
+      function resolveBandFromInput(rawText) {
+        const cleaned = normText(rawText);
+        if (!cleaned) return null;
+
+        if (dropdownMatches.length > 0 && dropdownIndex >= 0 && dropdownMatches[dropdownIndex]) {
+          const activeItem = dropdownMatches[dropdownIndex];
+          if (
+            normText(activeItem.name) === cleaned ||
+            normText(activeItem.name).startsWith(cleaned) ||
+            !prefs.hardMode
+          ) {
+            return activeItem;
+          }
+        }
+
+        const exact = BANDS.find((b) => normText(b.name) === cleaned);
+        if (exact) return exact;
+
+        if (!prefs.hardMode) {
+          const prefix = BANDS.find((b) => normText(b.name).startsWith(cleaned));
+          if (prefix) return prefix;
+          const sub = BANDS.find((b) => normText(b.name).includes(cleaned));
+          if (sub) return sub;
+        }
+
+        return null;
+      }
+
+      function submitGuess(explicitBandId) {
         const round = getCurrentRound();
         if (round.status !== "playing") {
-          showToast("This round is already finished. Start a New Mystery Band.", true);
+          showToast("This round is already over. Start a New Mystery Band.", true);
           return;
         }
 
         const input = document.getElementById("guess-input");
-        const candidateStr = typeof rawName === "string" ? rawName : input ? input.value : "";
-        const cleaned = normText(candidateStr);
+        let band = null;
 
-        if (!cleaned) {
-          showToast("Please enter a band name first.", true);
+        if (typeof explicitBandId === "number") {
+          band = BANDS[explicitBandId] || null;
+        } else if (input) {
+          band = resolveBandFromInput(input.value);
+        }
+
+        if (!band) {
+          showToast(
+            prefs.hardMode
+              ? "Hard Mode requires an exact band name match."
+              : "Band not found in catalog. Pick a matching band or refine your search.",
+            true
+          );
           return;
         }
 
-        let matchedBand = BANDS.find((b) => normText(b.name) === cleaned);
-        if (!matchedBand) {
-          const partialMatches = BANDS.filter((b) => normText(b.name).includes(cleaned));
-          if (partialMatches.length === 1) {
-            matchedBand = partialMatches[0];
-          }
-        }
-
-        if (!matchedBand) {
-          showToast(`"${candidateStr.trim()}" is not in the Heavy Metle catalog.`, true);
+        if (round.guesses.includes(band.id)) {
+          showToast(`You already guessed ${band.name} in this round.`, true);
           return;
         }
 
-        if (round.guesses.includes(matchedBand.id)) {
-          showToast(`You already guessed ${matchedBand.name}.`, true);
-          return;
-        }
-
-        round.guesses.push(matchedBand.id);
+        round.guesses.push(band.id);
+        const target = getTargetBand();
         const maxGuesses = getMaxGuesses();
-        const isWin = matchedBand.id === round.targetId;
-        const isOutOfGuesses = !isWin && round.guesses.length >= maxGuesses;
 
-        if (isWin) {
+        if (band.id === target.id) {
           round.status = "won";
           syncRoundCompletionRecord(round, gameMode);
-          saveCurrentRound();
-          if (activeTab === "data") renderDataTab();
-          showToast(`Direct hit! You identified ${matchedBand.name}.`, false);
-        } else if (isOutOfGuesses) {
+          showToast(`Good job!! It was ${band.name}`, false);
+        } else if (round.guesses.length >= maxGuesses) {
           round.status = "lost";
           syncRoundCompletionRecord(round, gameMode);
-          saveCurrentRound();
-          if (activeTab === "data") renderDataTab();
-          const targetBand = BANDS[round.targetId];
-          showToast(`Out of guesses! The mystery band was ${targetBand ? targetBand.name : "unknown"}.`, true);
-        } else {
-          saveCurrentRound();
+          showToast(`It was ${target.name}`, true);
         }
 
-        saveCurrentRound();
         if (input) input.value = "";
         hideAutocomplete();
-
-        updateTabUI();
+        saveCurrentRound();
         updateGameChrome();
-        renderGuessesLedger(true);
       }
 
       function giveUpRound() {
@@ -3344,43 +3320,30 @@
         const target = getTargetBand();
         round.status = "gave_up";
         syncRoundCompletionRecord(round, gameMode);
-        saveCurrentRound();
-        if (activeTab === "data") renderDataTab();
         hideAutocomplete();
-        updateTabUI();
+        saveCurrentRound();
         updateGameChrome();
-        renderGuessesLedger(false);
-        showToast(`Round forfeited. Mystery band: ${target.name}.`, true);
+        showToast(`It was ${target.name}`, false);
       }
 
-      function startNewRound(forceResetDaily) {
-        if (gameMode === "daily" && !forceResetDaily) {
-          if (dailyState.status === "playing") {
-            gameMode = "unlimited";
-            saveJson(STORAGE_KEYS.MODE, gameMode);
-            const nextBand = pickRandomBand(unlimitedState.targetId);
-            unlimitedState = {
-              roundId: `unlim-${Date.now()}-${nextBand.id}`,
-              targetId: nextBand.id,
-              guesses: [],
-              status: "playing"
-            };
-            saveJson(STORAGE_KEYS.UNLIMITED, unlimitedState);
-            showToast("Switched to Unlimited mode with a fresh mystery band.", false);
-          } else {
-            showToast("Daily mystery band is set for today. Switch to Unlimited for more rounds!", false);
-          }
-        } else if (gameMode === "daily" && forceResetDaily) {
+      function startNewRound() {
+        hideAutocomplete();
+        const input = document.getElementById("guess-input");
+        if (input) input.value = "";
+
+        if (gameMode === "daily") {
+          const day = getLocalDayKey();
           const dIdx = getDailyBandIndex();
           dailyState = {
-            dayKey: todayKey,
-            roundId: `daily-${todayKey}-${dIdx}-${Date.now()}`,
+            dayKey: day,
+            roundId: `daily-${day}-${dIdx}-${Date.now()}`,
             targetId: dIdx,
             guesses: [],
             status: "playing"
           };
           saveJson(STORAGE_KEYS.DAILY, dailyState);
-          showToast("Daily round restarted.", false);
+          updateGameChrome();
+          showToast("Daily challenge reset.", false);
         } else {
           const nextBand = pickRandomBand(unlimitedState.targetId);
           unlimitedState = {
@@ -3390,91 +3353,43 @@
             status: "playing"
           };
           saveJson(STORAGE_KEYS.UNLIMITED, unlimitedState);
-          showToast("New Unlimited mystery band ready.", false);
+          updateGameChrome();
+          showToast("New band loaded.", false);
         }
+      }
 
-        const input = document.getElementById("guess-input");
-        if (input) input.value = "";
+      function setGameMode(nextMode) {
+        if (nextMode !== "daily" && nextMode !== "unlimited") return;
+        gameMode = nextMode;
+        saveJson(STORAGE_KEYS.MODE, gameMode);
         hideAutocomplete();
-        updateTabUI();
         updateGameChrome();
-        renderGuessesLedger(false);
       }
 
       // =========================================================================
-      // 7. BAND DATABASE, DOSSIER MODAL, PLAYER DATA & SETTINGS
+      // 7. BAND DATABASE & STATISTICS
       // =========================================================================
-      function populateCountryFilterOptions() {
-        const sel = document.getElementById("db-country-filter");
-        if (!sel) return;
-        const countries = [...new Set(BANDS.map((b) => b.country))].sort((a, b) => a.localeCompare(b));
-        sel.innerHTML =
-          `<option value="">All Countries</option>` +
-          countries.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      function populateCountryFilter() {
+        const select = document.getElementById("db-country-filter");
+        if (!select) return;
+        const countries = [...new Set(BANDS.map((b) => b.country))].sort((a, b) =>
+          a.localeCompare(b)
+        );
+        select.innerHTML =
+          '<option value="">All Countries</option>' +
+          countries
+            .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+            .join("");
       }
 
-      function matchesEraFilter(debutYear, eraValue) {
-        if (!eraValue) return true;
-        if (eraValue === "1960s-1970s") return debutYear <= 1979;
-        if (eraValue === "1980s") return debutYear >= 1980 && debutYear <= 1989;
-        if (eraValue === "1990s") return debutYear >= 1990 && debutYear <= 1999;
-        if (eraValue === "2000s") return debutYear >= 2000 && debutYear <= 2009;
-        if (eraValue === "2010s-2020s") return debutYear >= 2010;
+      function matchesEra(debut, era) {
+        if (!era) return true;
+        if (era === "1960s-1970s") return debut >= 1960 && debut <= 1979;
+        if (era === "1980s") return debut >= 1980 && debut <= 1989;
+        if (era === "1990s") return debut >= 1990 && debut <= 1999;
+        if (era === "2000s") return debut >= 2000 && debut <= 2009;
+        if (era === "2010s-2020s") return debut >= 2010 && debut <= 2029;
         return true;
-      }
-
-      function getFilteredSortedBands() {
-        const q = normText(dbFilters.search);
-        const filtered = BANDS.filter((b) => {
-          if (dbFilters.country && b.country !== dbFilters.country) return false;
-          if (!matchesEraFilter(b.debut, dbFilters.era)) return false;
-          if (dbFilters.active && b.active !== dbFilters.active) return false;
-
-          if (dbFilters.tags.length > 0) {
-            const allMatch = dbFilters.tags.every((tag) => bandMatchesTagFilter(b, tag));
-            if (!allMatch) return false;
-          }
-
-          if (q) {
-            const hay = normText(
-              [b.name, b.genres.join(" "), b.parentGenres.join(" "), b.country, String(b.debut), b.active, b.themes.join(" ")].join(" ")
-            );
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        });
-
-        const dir = dbFilters.sortDir === "desc" ? -1 : 1;
-        filtered.sort((a, b) => {
-          let cmp = 0;
-          switch (dbFilters.sortCol) {
-            case "genres":
-              cmp = a.genres.join(", ").localeCompare(b.genres.join(", "));
-              break;
-            case "country":
-              cmp = a.country.localeCompare(b.country);
-              break;
-            case "debut":
-              cmp = a.debut - b.debut;
-              break;
-            case "active":
-              cmp = a.active.localeCompare(b.active);
-              break;
-            case "themes":
-              cmp = a.themes.join(", ").localeCompare(b.themes.join(", "));
-              break;
-            case "name":
-            default:
-              cmp = a.name.localeCompare(b.name);
-              break;
-          }
-          if (cmp === 0) {
-            cmp = a.name.localeCompare(b.name);
-          }
-          return cmp * dir;
-        });
-
-        return filtered;
       }
 
       function toggleTagFilter(type, label) {
@@ -3489,274 +3404,564 @@
         renderBandDatabase();
       }
 
-      function renderActiveTagFilters() {
-        const container = document.getElementById("active-tag-filters");
-        if (!container) return;
+      function renderActiveTagChips() {
+        const host = document.getElementById("active-tag-filters");
+        if (!host) return;
         if (!dbFilters.tags.length) {
-          container.innerHTML = `<span class="hm-text-muted">Click any Subgenre or Theme pill in the table to filter.</span>`;
+          host.innerHTML =
+            '<span class="hm-text-muted">Click any genre or theme tag in the table below to filter.</span>';
           return;
         }
-        container.innerHTML =
-          `<span class="hm-text-muted" style="font-weight: 700;">Active Filters:</span>` +
+        host.innerHTML =
+          '<span class="hm-text-muted" style="font-weight: 700;">Active Tags:</span>' +
           dbFilters.tags
-            .map((t, i) => {
-              const info = t.type === "genre" ? expandHierarchicalGenreSet(t.label) : null;
-              const scopeBadge =
+            .map((t, idx) => {
+              const chipStyle =
                 t.type === "genre"
-                  ? info && info.isHierarchical
-                    ? ` <span style="opacity: 0.85;">(incl. subgenres)</span>`
-                    : ` <span style="opacity: 0.85;">(exact subgenre)</span>`
-                  : "";
+                  ? getGenreColorStyle(t.label, true)
+                  : "background-color: var(--accent-primary); border: 1px solid var(--accent-primary); color: var(--accent-ink);";
               return `
-                <button type="button" class="hm-tag-chip hm-theme-chip active" data-action="remove-tag-filter" data-tag-index="${i}">
-                  ${t.type === "genre" ? "Genre" : "Theme"}: ${escapeHtml(t.label)}${scopeBadge} &#10005;
+                <button
+                  type="button"
+                  class="hm-tag-chip"
+                  style="${chipStyle}"
+                  data-action="remove-tag-filter"
+                  data-tag-index="${idx}"
+                >
+                  <span>${escapeHtml(t.type === "genre" ? "Genre" : "Theme")}: ${escapeHtml(t.label)}</span>
+                  <span style="margin-left: 6px; font-weight: 800;">&#10005;</span>
                 </button>
               `;
             })
             .join("");
       }
 
-      function updateSortIndicators() {
-        const cols = ["name", "genres", "country", "debut", "active", "themes"];
-        cols.forEach((col) => {
-          const el = document.getElementById(`sort-ind-${col}`);
-          if (!el) return;
-          if (dbFilters.sortCol === col) {
-            el.textContent = dbFilters.sortDir === "asc" ? "\u2191" : "\u2193";
-          } else {
-            el.textContent = "\u2195";
+      function getFilteredBands() {
+        const q = normText(dbFilters.search);
+        return BANDS.filter((b) => {
+          if (dbFilters.country && b.country !== dbFilters.country) return false;
+          if (!matchesEra(b.debut, dbFilters.era)) return false;
+          if (dbFilters.active && b.active !== dbFilters.active) return false;
+
+          for (const tag of dbFilters.tags) {
+            if (!bandMatchesTagFilter(b, tag)) return false;
           }
+
+          if (q) {
+            const blob = [
+              b.name,
+              b.country,
+              String(b.debut),
+              b.active,
+              ...b.genres,
+              ...b.themes
+            ]
+              .map(normText)
+              .join(" ");
+            if (!blob.includes(q)) return false;
+          }
+
+          return true;
         });
       }
 
-      function renderDatabaseStatistics(rows) {
-        const panel = document.getElementById("db-statistics-panel");
-        if (!panel) return;
-
-        const total = rows.length;
-        const activeCount = rows.filter((b) => b.active === "Yes").length;
-        const splitCount = total - activeCount;
-        const avgDebut = total
-          ? Math.round(rows.reduce((acc, b) => acc + b.debut, 0) / total)
-          : 0;
-
-        const genreCounts = new Map();
-        const themeCounts = new Map();
-        rows.forEach((b) => {
-          b.genres.forEach((g) => {
-            genreCounts.set(g, (genreCounts.get(g) || 0) + 1);
-          });
-          b.themes.forEach((t) => {
-            themeCounts.set(t, (themeCounts.get(t) || 0) + 1);
-          });
+      function sortBandsList(list) {
+        const dir = dbFilters.sortDir === "desc" ? -1 : 1;
+        const col = dbFilters.sortCol;
+        return list.slice().sort((a, b) => {
+          if (col === "debut") {
+            return (a.debut - b.debut) * dir || a.name.localeCompare(b.name);
+          }
+          if (col === "country") {
+            return a.country.localeCompare(b.country) * dir || a.name.localeCompare(b.name);
+          }
+          if (col === "active") {
+            return a.active.localeCompare(b.active) * dir || a.name.localeCompare(b.name);
+          }
+          if (col === "genres") {
+            return (
+              a.genres.join(", ").localeCompare(b.genres.join(", ")) * dir ||
+              a.name.localeCompare(b.name)
+            );
+          }
+          if (col === "themes") {
+            return (
+              a.themes.join(", ").localeCompare(b.themes.join(", ")) * dir ||
+              a.name.localeCompare(b.name)
+            );
+          }
+          return a.name.localeCompare(b.name) * dir;
         });
+      }
 
-        const topGenres = [...genreCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
-        const topThemes = [...themeCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
-
-        panel.innerHTML = `
-          <div class="flex-between">
-            <h3 class="hm-section-title">Filtered Archive Breakdown</h3>
-            <span class="hm-text-muted hm-tabular" style="font-size: 11.5px;">${total} bands in view</span>
-          </div>
-
-          <div class="grid-stats-4">
-            <div class="hm-control" style="padding: 9px 11px;">
-              <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Bands Shown</div>
-              <div class="hm-tabular" style="font-size: 18px; font-weight: 800; margin-top: 2px;">${total}</div>
-            </div>
-            <div class="hm-control" style="padding: 9px 11px;">
-              <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Active</div>
-              <div class="hm-tabular" style="font-size: 18px; font-weight: 800; margin-top: 2px;">${activeCount}</div>
-            </div>
-            <div class="hm-control" style="padding: 9px 11px;">
-              <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Split-Up</div>
-              <div class="hm-tabular" style="font-size: 18px; font-weight: 800; margin-top: 2px;">${splitCount}</div>
-            </div>
-            <div class="hm-control" style="padding: 9px 11px;">
-              <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Mean Debut</div>
-              <div class="hm-tabular" style="font-size: 18px; font-weight: 800; margin-top: 2px;">${total ? avgDebut : "\u2014"}</div>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="hm-control" style="padding: 10px 12px;">
-              <div class="hm-text-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">Top Subgenres</div>
-              <div style="display: flex; flex-direction: column; gap: 5px;">
-                ${
-                  topGenres.length
-                    ? topGenres
-                        .map(([g, c]) => {
-                          const pct = total ? Math.round((c / total) * 100) : 0;
-                          return `
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;">
-                              <button type="button" class="hm-tag-chip" style="${getGenreColorStyle(g, false)}" data-action="filter-tag" data-tag-type="genre" data-tag-label="${escapeHtml(g)}">
-                                ${escapeHtml(g)}
-                              </button>
-                              <span class="hm-tabular hm-text-secondary">${c} (${pct}%)</span>
-                            </div>
-                          `;
-                        })
-                        .join("")
-                    : `<span class="hm-text-muted" style="font-size: 12px;">No subgenres in filter.</span>`
-                }
-              </div>
-            </div>
-
-            <div class="hm-control" style="padding: 10px 12px;">
-              <div class="hm-text-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">Top Themes</div>
-              <div style="display: flex; flex-direction: column; gap: 5px;">
-                ${
-                  topThemes.length
-                    ? topThemes
-                        .map(([t, c]) => {
-                          const pct = total ? Math.round((c / total) * 100) : 0;
-                          return `
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;">
-                              <button type="button" class="hm-tag-chip hm-theme-chip" data-action="filter-tag" data-tag-type="theme" data-tag-label="${escapeHtml(t)}">
-                                ${escapeHtml(t)}
-                              </button>
-                              <span class="hm-tabular hm-text-secondary">${c} (${pct}%)</span>
-                            </div>
-                          `;
-                        })
-                        .join("")
-                    : `<span class="hm-text-muted" style="font-size: 12px;">No themes in filter.</span>`
-                }
-              </div>
-            </div>
-          </div>
-        `;
+      function updateSortIndicators() {
+        const cols = ["name", "genres", "country", "debut", "active", "themes"];
+        cols.forEach((c) => {
+          const el = document.getElementById(`sort-ind-${c}`);
+          if (!el) return;
+          if (dbFilters.sortCol !== c) {
+            el.textContent = "\u2195";
+          } else {
+            el.textContent = dbFilters.sortDir === "asc" ? "\u2191" : "\u2193";
+          }
+        });
       }
 
       function renderBandDatabase() {
         updateTabUI();
         if (isDatabaseLocked()) return;
 
-        renderActiveTagFilters();
+        renderActiveTagChips();
         updateSortIndicators();
 
-        const rows = getFilteredSortedBands();
-        const countBadge = document.getElementById("db-match-count");
-        if (countBadge) {
-          countBadge.textContent = `Showing ${rows.length} of ${BANDS.length} bands`;
+        const filtered = sortBandsList(getFilteredBands());
+        const countEl = document.getElementById("db-match-count");
+        if (countEl) {
+          countEl.textContent = `Showing ${filtered.length} of ${BANDS.length} bands`;
         }
 
         const tbody = document.getElementById("db-table-body");
         if (!tbody) return;
 
-        if (!rows.length) {
+        if (!filtered.length) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="6" class="hm-text-muted" style="padding: 24px 12px; text-align: center;">
+              <td colspan="6" class="hm-text-muted" style="padding: 22px; text-align: center;">
                 No bands match the current filters.
               </td>
             </tr>
           `;
-          renderDatabaseStatistics(rows);
-          return;
+        } else {
+          const activeGenreSet = new Set(
+            dbFilters.tags.filter((t) => t.type === "genre").map((t) => normText(t.label))
+          );
+          const activeThemeSet = new Set(
+            dbFilters.tags.filter((t) => t.type === "theme").map((t) => normTheme(t.label))
+          );
+
+          tbody.innerHTML = filtered
+            .map((band) => {
+              const genreHtml = band.genres
+                .map((g) => {
+                  const sel = activeGenreSet.has(normText(g));
+                  const styleAttr = getGenreColorStyle(g, sel);
+                  return `<button type="button" class="hm-tag-chip" style="${styleAttr}" data-action="toggle-tag" data-tag-type="genre" data-tag-label="${escapeHtml(g)}">${escapeHtml(g)}</button>`;
+                })
+                .join(" ");
+
+              const themeHtml = band.themes
+                .map((t) => {
+                  const sel = activeThemeSet.has(normTheme(t));
+                  return `<button type="button" class="hm-tag-chip hm-theme-chip ${sel ? "active" : ""}" data-action="toggle-tag" data-tag-type="theme" data-tag-label="${escapeHtml(t)}">${escapeHtml(t)}</button>`;
+                })
+                .join(" ");
+
+              return `
+                <tr>
+                  <td>
+                    <button
+                      type="button"
+                      style="background: none; border: none; padding: 0; color: var(--text-primary); font-weight: 700; text-align: left; cursor: pointer; text-decoration: underline;"
+                      data-action="open-band-profile"
+                      data-band-id="${band.id}"
+                    >
+                      ${escapeHtml(band.name)}
+                    </button>
+                  </td>
+                  <td><div style="display: flex; flex-wrap: wrap; gap: 4px;">${genreHtml}</div></td>
+                  <td>${escapeHtml(band.country)}</td>
+                  <td class="hm-tabular">${escapeHtml(String(band.debut))}</td>
+                  <td><span style="font-weight: 700;">${escapeHtml(band.active)}</span></td>
+                  <td><div style="display: flex; flex-wrap: wrap; gap: 4px;">${themeHtml}</div></td>
+                </tr>
+              `;
+            })
+            .join("");
         }
 
-        tbody.innerHTML = rows
-          .map((b) => {
-            const genrePills = b.genres
-              .map((g) => {
-                const isSel = dbFilters.tags.some(
-                  (t) => t.type === "genre" && normText(t.label) === normText(g)
-                );
-                return `<button type="button" class="hm-tag-chip" style="${getGenreColorStyle(g, isSel)}" data-action="filter-tag" data-tag-type="genre" data-tag-label="${escapeHtml(g)}">${escapeHtml(g)}</button>`;
-              })
-              .join(" ");
+        renderDatabaseStatistics();
+      }
 
-            const themePills = b.themes
-              .map((t) => {
-                const isSel = dbFilters.tags.some(
-                  (ft) => ft.type === "theme" && normText(ft.label) === normText(t)
-                );
-                return `<button type="button" class="hm-tag-chip hm-theme-chip${isSel ? " active" : ""}" data-action="filter-tag" data-tag-type="theme" data-tag-label="${escapeHtml(t)}">${escapeHtml(t)}</button>`;
-              })
-              .join(" ");
+      function renderDatabaseStatistics() {
+        const panel = document.getElementById("db-statistics-panel");
+        if (!panel) return;
 
-            return `
+        const totalBands = BANDS.length;
+        const activeCount = BANDS.filter((b) => b.active === "Yes").length;
+        const splitCount = totalBands - activeCount;
+        const activePct = Math.round((activeCount / totalBands) * 100);
+
+        const countryCounts = {};
+        const genreCounts = {};
+        const themeCounts = {};
+        let minDebut = Infinity;
+        let maxDebut = -Infinity;
+        let oldestBand = BANDS[0];
+        let newestBand = BANDS[0];
+
+        BANDS.forEach((b) => {
+          countryCounts[b.country] = (countryCounts[b.country] || 0) + 1;
+          b.genres.forEach((g) => {
+            genreCounts[g] = (genreCounts[g] || 0) + 1;
+          });
+          b.themes.forEach((t) => {
+            themeCounts[t] = (themeCounts[t] || 0) + 1;
+          });
+          if (b.debut < minDebut) {
+            minDebut = b.debut;
+            oldestBand = b;
+          }
+          if (b.debut > maxDebut) {
+            maxDebut = b.debut;
+            newestBand = b;
+          }
+        });
+
+        const uniqueCountries = Object.keys(countryCounts).length;
+        const uniqueSubgenres = Object.keys(genreCounts).length;
+
+        const topCountries = Object.entries(countryCounts)
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .slice(0, 5);
+        const topGenres = Object.entries(genreCounts)
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .slice(0, 5);
+        const topThemes = Object.entries(themeCounts)
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .slice(0, 5);
+
+        panel.innerHTML = `
+          <div class="flex-between">
+            <h3 class="hm-section-title">Archive Statistics</h3>
+            <span class="hm-text-muted hm-tabular" style="font-size: 11.5px;">
+              Span: ${escapeHtml(String(minDebut))} (${escapeHtml(oldestBand.name)}) &ndash; ${escapeHtml(String(maxDebut))} (${escapeHtml(newestBand.name)})
+            </span>
+          </div>
+
+          <div class="grid-stats-4">
+            <div class="hm-control" style="padding: 10px;">
+              <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Total Bands</div>
+              <div class="hm-tabular" style="font-size: 20px; font-weight: 800; margin-top: 2px;">${totalBands}</div>
+            </div>
+            <div class="hm-control" style="padding: 10px;">
+              <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Countries</div>
+              <div class="hm-tabular" style="font-size: 20px; font-weight: 800; margin-top: 2px;">${uniqueCountries}</div>
+            </div>
+            <div class="hm-control" style="padding: 10px;">
+              <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Subgenres</div>
+              <div class="hm-tabular" style="font-size: 20px; font-weight: 800; margin-top: 2px;">${uniqueSubgenres}</div>
+            </div>
+            <div class="hm-control" style="padding: 10px;">
+              <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Active vs Split-Up</div>
+              <div class="hm-tabular" style="font-size: 14px; font-weight: 800; margin-top: 4px;">
+                ${activeCount} Yes (${activePct}%) &bull; ${splitCount} No
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="hm-control" style="padding: 10px;">
+              <div class="hm-text-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">Top Countries</div>
+              ${topCountries
+                .map(
+                  ([name, count]) => `
+                <div class="flex-between" style="font-size: 12px; padding: 2px 0;">
+                  <span>${escapeHtml(name)}</span>
+                  <strong class="hm-tabular">${count}</strong>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+
+            <div class="hm-control" style="padding: 10px;">
+              <div class="hm-text-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">Top Subgenres</div>
+              ${topGenres
+                .map(
+                  ([name, count]) => `
+                <div class="flex-between" style="font-size: 12px; padding: 2px 0;">
+                  <span>${escapeHtml(name)}</span>
+                  <strong class="hm-tabular">${count}</strong>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+
+            <div class="hm-control" style="padding: 10px;">
+              <div class="hm-text-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">Top Lyrical Themes</div>
+              ${topThemes
+                .map(
+                  ([name, count]) => `
+                <div class="flex-between" style="font-size: 12px; padding: 2px 0;">
+                  <span>${escapeHtml(name)}</span>
+                  <strong class="hm-tabular">${count}</strong>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 8. DATA TAB RENDERING (KEPT UNUSED IN FILE)
+      // =========================================================================
+      function renderDataTab() {
+        const cardsHost = document.getElementById("data-score-cards");
+        const modeHost = document.getElementById("data-mode-breakdown");
+        const histHost = document.getElementById("data-guess-histogram");
+        const bmHost = document.getElementById("data-bookmarks-list");
+        const bmCount = document.getElementById("data-bookmarks-count");
+        const histTbody = document.getElementById("data-history-tbody");
+        const histCount = document.getElementById("data-history-count");
+
+        const winPct =
+          playerData.totalGames > 0
+            ? Math.round((playerData.totalWins / playerData.totalGames) * 100)
+            : 0;
+        const avgGuesses =
+          playerData.winGuessCounts.length > 0
+            ? (
+                playerData.winGuessCounts.reduce((acc, v) => acc + v, 0) /
+                playerData.winGuessCounts.length
+              ).toFixed(1)
+            : "\u2014";
+
+        if (cardsHost) {
+          const cards = [
+            { label: "Played", value: playerData.totalGames },
+            { label: "Wins", value: playerData.totalWins },
+            { label: "Win %", value: `${winPct}%` },
+            { label: "Current Streak", value: playerData.currentStreak },
+            { label: "Max Streak", value: playerData.maxStreak },
+            { label: "Avg Guesses", value: avgGuesses }
+          ];
+          cardsHost.innerHTML = cards
+            .map(
+              (c) => `
+              <div class="hm-control" style="padding: 10px; text-align: center;">
+                <div class="hm-tabular" style="font-size: 20px; font-weight: 800;">${escapeHtml(String(c.value))}</div>
+                <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; margin-top: 2px;">${escapeHtml(c.label)}</div>
+              </div>
+            `
+            )
+            .join("");
+        }
+
+        if (modeHost) {
+          const normPlayed = playerData.modeStats.normal.played;
+          const normWins = playerData.modeStats.normal.wins;
+          const hardPlayed = playerData.modeStats.hard.played;
+          const hardWins = playerData.modeStats.hard.wins;
+
+          modeHost.innerHTML = `
+            <strong style="font-size: 12.5px;">Mode Breakdown</strong>
+            <div class="flex-between" style="font-size: 12px; padding-top: 4px;">
+              <span>Normal Mode (10 guesses)</span>
+              <span class="hm-tabular"><strong>${normWins}</strong> wins / ${normPlayed} played</span>
+            </div>
+            <div class="flex-between" style="font-size: 12px;">
+              <span>Hard Mode (5 guesses)</span>
+              <span class="hm-tabular"><strong>${hardWins}</strong> wins / ${hardPlayed} played</span>
+            </div>
+          `;
+        }
+
+        if (histHost) {
+          const counts = [];
+          for (let g = 1; g <= MAX_GUESSES_NORMAL; g++) {
+            counts.push({ guess: g, count: Number(playerData.guessDistribution[String(g)]) || 0 });
+          }
+          const maxBar = Math.max(1, ...counts.map((c) => c.count));
+
+          histHost.innerHTML =
+            `<strong style="font-size: 12.5px;">Guess Distribution (Wins)</strong>` +
+            counts
+              .map((row) => {
+                const widthPct = row.count > 0 ? Math.max(8, Math.round((row.count / maxBar) * 100)) : 4;
+                const bg = row.count > 0 ? "var(--accent-primary)" : "var(--border-subtle)";
+                const fg = row.count > 0 ? "var(--accent-ink)" : "var(--text-muted)";
+                return `
+                  <div style="display: flex; align-items: center; gap: 8px; font-size: 11.5px;">
+                    <span class="hm-tabular" style="width: 18px; font-weight: 700;">${row.guess}</span>
+                    <div style="flex: 1; background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
+                      <div class="hm-tabular" style="width: ${widthPct}%; background-color: ${bg}; color: ${fg}; padding: 1px 6px; font-weight: 700; text-align: right;">
+                        ${row.count}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+        }
+
+        if (bmCount) {
+          bmCount.textContent = `${playerData.bookmarks.length} saved`;
+        }
+        if (bmHost) {
+          if (!playerData.bookmarks.length) {
+            bmHost.innerHTML =
+              '<span class="hm-text-muted" style="font-size: 12px;">No bookmarked bands yet. Open any Band Dossier to bookmark bands.</span>';
+          } else {
+            bmHost.innerHTML = playerData.bookmarks
+              .map((name) => {
+                const bandObj = BANDS.find((b) => b.name === name);
+                const idAttr = bandObj ? `data-band-id="${bandObj.id}"` : "";
+                return `
+                  <div class="hm-control" style="padding: 4px 8px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px;">
+                    <button
+                      type="button"
+                      style="background: none; border: none; padding: 0; color: var(--text-primary); font-weight: 700; cursor: pointer;"
+                      ${bandObj ? `data-action="open-band-profile" ${idAttr}` : ""}
+                    >
+                      ${escapeHtml(name)}
+                    </button>
+                    <button
+                      type="button"
+                      style="background: none; border: none; padding: 0; color: var(--text-muted); font-weight: 800; cursor: pointer;"
+                      data-action="toggle-bookmark"
+                      data-band-name="${escapeHtml(name)}"
+                      title="Remove bookmark"
+                    >
+                      &#10005;
+                    </button>
+                  </div>
+                `;
+              })
+              .join("");
+          }
+        }
+
+        if (histCount) {
+          histCount.textContent = `${playerData.history.length} matches`;
+        }
+        if (histTbody) {
+          if (!playerData.history.length) {
+            histTbody.innerHTML = `
               <tr>
-                <td style="font-weight: 700; white-space: nowrap;">
-                  <button type="button" data-action="open-band-profile" data-band-id="${b.id}" style="background: none; border: none; padding: 0; color: inherit; font-weight: 700; font-size: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;">
-                    ${escapeHtml(b.name)}
-                  </button>
+                <td colspan="5" class="hm-text-muted" style="padding: 18px; text-align: center;">
+                  No completed rounds recorded yet.
                 </td>
-                <td><div style="display: flex; flex-wrap: wrap; gap: 4px;">${genrePills}</div></td>
-                <td style="white-space: nowrap;">${escapeHtml(b.country)}</td>
-                <td class="hm-tabular" style="white-space: nowrap;">${b.debut}</td>
-                <td style="white-space: nowrap; font-weight: 600;">${escapeHtml(b.active)}</td>
-                <td><div style="display: flex; flex-wrap: wrap; gap: 4px;">${themePills}</div></td>
               </tr>
             `;
-          })
-          .join("");
+          } else {
+            histTbody.innerHTML = playerData.history
+              .map((item) => {
+                const badge =
+                  item.outcome === "won"
+                    ? '<span class="hm-pill-accent">Won</span>'
+                    : item.outcome === "gave_up"
+                      ? '<span class="hm-text-muted">Forfeited</span>'
+                      : '<span class="hm-text-muted">Out of Guesses</span>';
+                return `
+                  <tr>
+                    <td class="hm-tabular">${escapeHtml(item.date)}</td>
+                    <td style="font-weight: 700;">${escapeHtml(item.bandName)}</td>
+                    <td>${escapeHtml(item.mode)}</td>
+                    <td class="hm-tabular">${escapeHtml(String(item.guessesUsed))} / ${escapeHtml(String(item.maxGuesses))}</td>
+                    <td>${badge}</td>
+                  </tr>
+                `;
+              })
+              .join("");
+          }
+        }
+      }
 
-        renderDatabaseStatistics(rows);
+      // =========================================================================
+      // 9. MODALS & BAND PROFILE DOSSIER
+      // =========================================================================
+      function openRulesModal() {
+        const modal = document.getElementById("modal-rules");
+        if (modal) modal.classList.remove("hm-hidden");
+      }
+
+      function closeAllModals() {
+        const rules = document.getElementById("modal-rules");
+        const profile = document.getElementById("modal-band-profile");
+        if (rules) rules.classList.add("hm-hidden");
+        if (profile) profile.classList.add("hm-hidden");
       }
 
       function openBandProfileModal(bandId) {
-        const band = BANDS[Number(bandId)];
+        const band = BANDS[bandId];
         const modal = document.getElementById("modal-band-profile");
-        const box = document.getElementById("band-profile-content");
-        if (!band || !modal || !box) return;
+        const host = document.getElementById("band-profile-content");
+        if (!band || !modal || !host) return;
 
-        const isBookmarked = playerData.bookmarks.includes(band.name);
         const round = getCurrentRound();
-        const canGuess = round.status === "playing" && !round.guesses.includes(band.id);
+        const canGuessThisBand =
+          round.status === "playing" && !round.guesses.includes(band.id);
+        const isBookmarked = playerData.bookmarks.includes(band.name);
 
         const genreBadges = band.genres
-          .map((g) => `<span class="hm-tag-chip" style="${getGenreColorStyle(g, false)}">${escapeHtml(g)}</span>`)
+          .map(
+            (g) =>
+              `<button type="button" class="hm-tag-chip" style="${getGenreColorStyle(g, false)}" data-action="filter-from-dossier" data-tag-type="genre" data-tag-label="${escapeHtml(g)}">${escapeHtml(g)}</button>`
+          )
           .join(" ");
 
         const themeBadges = band.themes
-          .map((t) => `<span class="hm-tag-chip hm-theme-chip">${escapeHtml(t)}</span>`)
+          .map(
+            (t) =>
+              `<button type="button" class="hm-tag-chip hm-theme-chip" data-action="filter-from-dossier" data-tag-type="theme" data-tag-label="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+          )
           .join(" ");
 
-        box.innerHTML = `
-          <div class="flex-between" style="padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle);">
+        host.innerHTML = `
+          <div class="flex-between" style="padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); align-items: flex-start;">
             <div>
               <h2 class="hm-dossier-title">${escapeHtml(band.name)}</h2>
-              <div class="hm-text-secondary hm-tabular" style="font-size: 12px; margin-top: 3px;">
-                ${escapeHtml(band.country)} &bull; Debut ${band.debut} &bull; Active: ${escapeHtml(band.active)}
+              <div class="hm-text-secondary" style="font-size: 12.5px; margin-top: 3px;">
+                ${escapeHtml(band.country)} &bull; Debut: <strong class="hm-tabular">${escapeHtml(String(band.debut))}</strong> &bull; Active: <strong>${escapeHtml(band.active)}</strong>
               </div>
             </div>
             <button type="button" class="hm-btn" data-action="close-modals">&#10005;</button>
           </div>
 
-          <p class="hm-text-secondary" style="margin: 0; font-size: 13px; line-height: 1.55;">
-            ${escapeHtml(band.bio)}
-          </p>
+          ${
+            band.popularRelease
+              ? `<div class="hm-control" style="padding: 9px 11px; font-size: 12.5px;">
+                  <span class="hm-text-muted" style="font-weight: 700; text-transform: uppercase; font-size: 10.5px; display: block;">Notable Release</span>
+                  <strong>${escapeHtml(band.popularRelease)}</strong>
+                </div>`
+              : ""
+          }
 
-          <div class="hm-control" style="padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
-            <div>
-              <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">Subgenre(s)</div>
-              <div style="display: flex; flex-wrap: wrap; gap: 5px;">${genreBadges || `<span class="hm-text-muted">&mdash;</span>`}</div>
-            </div>
-            <div>
-              <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">Themes</div>
-              <div style="display: flex; flex-wrap: wrap; gap: 5px;">${themeBadges || `<span class="hm-text-muted">&mdash;</span>`}</div>
-            </div>
-            ${
-              band.popularRelease
-                ? `<div>
-                    <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; margin-bottom: 2px;">Notable Release</div>
-                    <div style="font-size: 12.5px; font-weight: 600;">${escapeHtml(band.popularRelease)}</div>
-                  </div>`
-                : ""
-            }
+          ${
+            band.bio
+              ? `<p class="hm-text-secondary" style="margin: 0; font-size: 13px; line-height: 1.55;">${escapeHtml(band.bio)}</p>`
+              : ""
+          }
+
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span class="hm-text-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase;">Subgenre(s)</span>
+            <div class="flex-row-wrap" style="gap: 5px;">${genreBadges}</div>
           </div>
 
-          <div class="flex-between" style="padding-top: 6px;">
-            <button type="button" class="hm-btn" data-action="toggle-bookmark" data-band-name="${escapeHtml(band.name)}">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span class="hm-text-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase;">Lyrical Themes</span>
+            <div class="flex-row-wrap" style="gap: 5px;">${themeBadges}</div>
+          </div>
+
+          <div class="flex-between" style="padding-top: 10px; border-top: 1px solid var(--border-subtle);">
+            <button
+              type="button"
+              class="hm-btn ${isBookmarked ? "hm-btn-accent" : ""}"
+              data-action="toggle-bookmark-dossier"
+              data-band-id="${band.id}"
+            >
               ${isBookmarked ? "Bookmarked" : "Bookmark Band"}
             </button>
+
             <div class="flex-row-wrap">
               ${
-                canGuess
-                  ? `<button type="button" class="hm-btn hm-btn-accent" data-action="guess-from-dossier" data-band-name="${escapeHtml(band.name)}">Guess This Band</button>`
+                canGuessThisBand
+                  ? `<button type="button" class="hm-btn hm-btn-accent" data-action="guess-from-dossier" data-band-id="${band.id}">
+                      Guess This Band
+                    </button>`
                   : ""
               }
               <button type="button" class="hm-btn" data-action="close-modals">Close</button>
@@ -3767,569 +3972,334 @@
         modal.classList.remove("hm-hidden");
       }
 
-      function renderDataTab() {
-        const winRate =
-          playerData.totalGames > 0
-            ? Math.round((playerData.totalWins / playerData.totalGames) * 100)
-            : 0;
-        const avgGuesses =
-          playerData.winGuessCounts.length > 0
-            ? (
-                playerData.winGuessCounts.reduce((a, b) => a + b, 0) /
-                playerData.winGuessCounts.length
-              ).toFixed(1)
-            : "\u2014";
-
-        const cardsEl = document.getElementById("data-score-cards");
-        if (cardsEl) {
-          const stats = [
-            ["Games Played", playerData.totalGames],
-            ["Wins", playerData.totalWins],
-            ["Win Rate", `${winRate}%`],
-            ["Current Streak", playerData.currentStreak],
-            ["Best Streak", playerData.maxStreak],
-            ["Avg Guesses (Wins)", avgGuesses]
-          ];
-          cardsEl.innerHTML = stats
-            .map(
-              ([label, val]) => `
-              <div class="hm-control" style="padding: 10px 12px;">
-                <div class="hm-text-muted" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">${escapeHtml(label)}</div>
-                <div class="hm-tabular" style="font-size: 19px; font-weight: 800; margin-top: 2px;">${escapeHtml(String(val))}</div>
-              </div>
-            `
-            )
-            .join("");
-        }
-
-        const modeEl = document.getElementById("data-mode-breakdown");
-        if (modeEl) {
-          const nPlayed = playerData.modeStats.normal.played;
-          const nWins = playerData.modeStats.normal.wins;
-          const nPct = nPlayed ? Math.round((nWins / nPlayed) * 100) : 0;
-
-          const hPlayed = playerData.modeStats.hard.played;
-          const hWins = playerData.modeStats.hard.wins;
-          const hPct = hPlayed ? Math.round((hWins / hPlayed) * 100) : 0;
-
-          modeEl.innerHTML = `
-            <div class="hm-text-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase;">Mode Breakdown</div>
-            <div style="display: flex; justify-content: space-between; font-size: 12.5px;">
-              <span>Normal Mode (10 guesses)</span>
-              <strong class="hm-tabular">${nWins}/${nPlayed} (${nPct}%)</strong>
-            </div>
-            <div style="display: flex; justify-content: space-between; font-size: 12.5px;">
-              <span>Hard Mode (5 guesses)</span>
-              <strong class="hm-tabular">${hWins}/${hPlayed} (${hPct}%)</strong>
-            </div>
-          `;
-        }
-
-        const histEl = document.getElementById("data-guess-histogram");
-        if (histEl) {
-          const counts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((g) => ({
-            g,
-            c: Number(playerData.guessDistribution[String(g)]) || 0
-          }));
-          const maxC = Math.max(1, ...counts.map((x) => x.c));
-
-          histEl.innerHTML = `
-            <div class="hm-text-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase;">Winning Guess Distribution</div>
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              ${counts
-                .map(({ g, c }) => {
-                  const widthPct = Math.round((c / maxC) * 100);
-                  return `
-                    <div style="display: grid; grid-template-columns: 22px 1fr 28px; align-items: center; gap: 8px; font-size: 11.5px;">
-                      <span class="hm-tabular hm-text-muted">${g}</span>
-                      <div style="height: 12px; background-color: var(--bg-surface); overflow: hidden;">
-                        <div style="height: 100%; width: ${widthPct}%; background-color: var(--accent-primary);"></div>
-                      </div>
-                      <span class="hm-tabular" style="text-align: right; font-weight: 700;">${c}</span>
-                    </div>
-                  `;
-                })
-                .join("")}
-            </div>
-          `;
-        }
-
-        const bmCount = document.getElementById("data-bookmarks-count");
-        const bmList = document.getElementById("data-bookmarks-list");
-        if (bmCount) bmCount.textContent = `${playerData.bookmarks.length} saved`;
-        if (bmList) {
-          if (!playerData.bookmarks.length) {
-            bmList.innerHTML = `<span class="hm-text-muted" style="font-size: 12px;">No bookmarked bands yet. Open any band dossier to bookmark it.</span>`;
-          } else {
-            bmList.innerHTML = playerData.bookmarks
-              .map((name) => {
-                const bandObj = BANDS.find((b) => b.name === name);
-                const idAttr = bandObj ? ` data-band-id="${bandObj.id}"` : "";
-                return `
-                  <span class="hm-control" style="padding: 5px 9px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;">
-                    <button type="button" data-action="open-band-profile"${idAttr} style="background: none; border: none; padding: 0; color: inherit; font-weight: 700; cursor: pointer; text-decoration: underline;">
-                      ${escapeHtml(name)}
-                    </button>
-                    <button type="button" data-action="toggle-bookmark" data-band-name="${escapeHtml(name)}" style="background: none; border: none; padding: 0; color: inherit; font-weight: 800; cursor: pointer;">&#10005;</button>
-                  </span>
-                `;
-              })
-              .join("");
-          }
-        }
-
-        const histCount = document.getElementById("data-history-count");
-        const histTbody = document.getElementById("data-history-tbody");
-        if (histCount) histCount.textContent = `${playerData.history.length} matches`;
-        if (histTbody) {
-          if (!playerData.history.length) {
-            histTbody.innerHTML = `
-              <tr>
-                <td colspan="5" class="hm-text-muted" style="padding: 18px 12px; text-align: center;">No completed matches recorded yet.</td>
-              </tr>
-            `;
-          } else {
-            histTbody.innerHTML = playerData.history
-              .map((h) => {
-                const outcomeLabel =
-                  h.outcome === "won" ? "Won" : h.outcome === "gave_up" ? "Forfeited" : "Lost";
-                const bandObj =
-                  typeof h.bandId === "number" && BANDS[h.bandId]
-                    ? BANDS[h.bandId]
-                    : BANDS.find((b) => b.name === h.bandName);
-                const bandCell = bandObj
-                  ? `<button type="button" data-action="open-band-profile" data-band-id="${bandObj.id}" style="background: none; border: none; padding: 0; color: inherit; font-weight: 700; cursor: pointer; text-decoration: underline;">${escapeHtml(h.bandName)}</button>`
-                  : escapeHtml(h.bandName);
-
-                return `
-                  <tr>
-                    <td class="hm-tabular" style="white-space: nowrap;">${escapeHtml(h.date)}</td>
-                    <td style="font-weight: 700;">${bandCell}</td>
-                    <td>${escapeHtml(h.mode)}</td>
-                    <td class="hm-tabular">${h.guessesUsed} / ${h.maxGuesses}</td>
-                    <td style="font-weight: 700;">${escapeHtml(outcomeLabel)}</td>
-                  </tr>
-                `;
-              })
-              .join("");
-          }
-        }
-      }
-
-      function exportPlayerDataJson() {
-        try {
-          const payload = {
-            app: "Heavy Metle",
-            exportedAt: new Date().toISOString(),
-            data: playerData
-          };
-          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `heavy-metle-data-${getLocalDayKey()}.json`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast("Exported player data JSON.", false);
-        } catch (_err) {
-          showToast("Unable to export JSON file in this browser context.", true);
-        }
-      }
-
-      function importPlayerDataJson(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          try {
-            const parsed = JSON.parse(String(ev.target && ev.target.result ? ev.target.result : ""));
-            const candidate = parsed && parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
-            if (!candidate || typeof candidate !== "object") {
-              showToast("Invalid JSON structure.", true);
-              return;
-            }
-            playerData = normalizePlayerData(candidate);
-            saveJson(STORAGE_KEYS.PLAYER_DATA, playerData);
-            renderDataTab();
-            showToast("Imported player data successfully.", false);
-          } catch (_err) {
-            showToast("Could not parse JSON file.", true);
-          }
-        };
-        reader.readAsText(file);
-      }
-
-      function togglePreference(prefKey) {
-        if (!Object.prototype.hasOwnProperty.call(DEFAULT_PREFS, prefKey)) return;
-        prefs[prefKey] = !prefs[prefKey];
-        saveJson(STORAGE_KEYS.PREFS, prefs);
-        syncSettingsUI();
-        updateTabUI();
-        updateGameChrome();
-        renderGuessesLedger(false);
-        if (activeTab === "database" && !isDatabaseLocked()) {
-          renderBandDatabase();
-        }
-      }
-
-      function setThemePreference(newTheme) {
-        if (!["dark", "light", "system"].includes(newTheme)) return;
-        prefs.theme = newTheme;
-        saveJson(STORAGE_KEYS.PREFS, prefs);
-        applyTheme();
-        if (activeTab === "database" && !isDatabaseLocked()) {
-          renderBandDatabase();
-        }
-      }
-
       // =========================================================================
-      // 8. EVENT DELEGATION & INITIALIZATION
+      // 10. EVENT DELEGATION & INITIALIZATION
       // =========================================================================
-      function bindEvents() {
-        document.addEventListener("click", function (e) {
-          const targetEl = e.target instanceof Element ? e.target.closest("[data-action]") : null;
+      function handleGlobalClick(e) {
+        const target = e.target;
+        if (!target || typeof target.closest !== "function") return;
 
-          // Close autocomplete if clicking outside search wrap
-          const searchWrap = document.querySelector(".hm-search-wrap");
-          if (!searchWrap || !searchWrap.contains(e.target)) {
+        if (target.getAttribute("data-action") === "close-modal-backdrop") {
+          closeAllModals();
+          return;
+        }
+
+        const btn = target.closest("[data-action]");
+        if (!btn) {
+          if (!target.closest(".hm-search-wrap")) {
             hideAutocomplete();
           }
+          return;
+        }
 
-          if (!targetEl) return;
-          const action = targetEl.getAttribute("data-action");
+        const action = btn.getAttribute("data-action");
 
-          switch (action) {
-            case "switch-tab": {
-              const tab = targetEl.getAttribute("data-tab");
-              if (tab) switchTab(tab);
-              break;
+        if (action === "switch-tab") {
+          const tab = btn.getAttribute("data-tab");
+          if (tab) switchTab(tab);
+          return;
+        }
+
+        if (action === "quick-theme") {
+          prefs.theme = prefs.theme === "light" ? "dark" : "light";
+          saveJson(STORAGE_KEYS.PREFS, prefs);
+          applyTheme();
+          if (activeTab === "database") renderBandDatabase();
+          return;
+        }
+
+        if (action === "set-theme") {
+          const nextTheme = btn.getAttribute("data-theme");
+          if (nextTheme === "dark" || nextTheme === "light") {
+            prefs.theme = nextTheme;
+            saveJson(STORAGE_KEYS.PREFS, prefs);
+            applyTheme();
+            if (activeTab === "database") renderBandDatabase();
+          }
+          return;
+        }
+
+        if (action === "open-rules") {
+          openRulesModal();
+          return;
+        }
+
+        if (action === "close-modals") {
+          closeAllModals();
+          return;
+        }
+
+        if (action === "dismiss-toast") {
+          const tc = document.getElementById("toast-container");
+          if (tc) tc.innerHTML = "";
+          return;
+        }
+
+        if (action === "set-mode") {
+          const mode = btn.getAttribute("data-mode");
+          if (mode) setGameMode(mode);
+          return;
+        }
+
+        if (action === "submit-guess") {
+          submitGuess();
+          return;
+        }
+
+        if (action === "pick-autocomplete") {
+          const id = Number(btn.getAttribute("data-band-id"));
+          if (!Number.isNaN(id)) {
+            submitGuess(id);
+          }
+          return;
+        }
+
+        if (action === "give-up") {
+          giveUpRound();
+          return;
+        }
+
+        if (action === "give-up-and-unlock") {
+          giveUpRound();
+          renderBandDatabase();
+          return;
+        }
+
+        if (action === "new-round" || action === "settings-restart-round") {
+          startNewRound();
+          if (action === "settings-restart-round") {
+            switchTab("play");
+          }
+          return;
+        }
+
+        if (action === "open-band-profile") {
+          const id = Number(btn.getAttribute("data-band-id"));
+          if (!Number.isNaN(id)) {
+            openBandProfileModal(id);
+          }
+          return;
+        }
+
+        if (action === "guess-from-dossier") {
+          const id = Number(btn.getAttribute("data-band-id"));
+          closeAllModals();
+          switchTab("play");
+          if (!Number.isNaN(id)) {
+            submitGuess(id);
+          }
+          return;
+        }
+
+        if (action === "toggle-bookmark-dossier") {
+          const id = Number(btn.getAttribute("data-band-id"));
+          const b = BANDS[id];
+          if (b) {
+            toggleBookmarkBand(b.name);
+            openBandProfileModal(id);
+          }
+          return;
+        }
+
+        if (action === "toggle-bookmark") {
+          const name = btn.getAttribute("data-band-name");
+          if (name) toggleBookmarkBand(name);
+          return;
+        }
+
+        if (action === "filter-from-dossier") {
+          const tagType = btn.getAttribute("data-tag-type");
+          const tagLabel = btn.getAttribute("data-tag-label");
+          closeAllModals();
+          if (tagType && tagLabel) {
+            dbFilters.tags = [{ type: tagType, label: tagLabel }];
+            switchTab("database");
+          }
+          return;
+        }
+
+        if (action === "toggle-tag") {
+          const tagType = btn.getAttribute("data-tag-type");
+          const tagLabel = btn.getAttribute("data-tag-label");
+          if (tagType && tagLabel) {
+            toggleTagFilter(tagType, tagLabel);
+          }
+          return;
+        }
+
+        if (action === "remove-tag-filter") {
+          const idx = Number(btn.getAttribute("data-tag-index"));
+          if (!Number.isNaN(idx) && idx >= 0 && idx < dbFilters.tags.length) {
+            dbFilters.tags.splice(idx, 1);
+            renderBandDatabase();
+          }
+          return;
+        }
+
+        if (action === "clear-db-filters") {
+          dbFilters.search = "";
+          dbFilters.country = "";
+          dbFilters.era = "";
+          dbFilters.active = "";
+          dbFilters.tags = [];
+
+          const sIn = document.getElementById("db-search-input");
+          const cSel = document.getElementById("db-country-filter");
+          const eSel = document.getElementById("db-era-filter");
+          const aSel = document.getElementById("db-active-filter");
+          if (sIn) sIn.value = "";
+          if (cSel) cSel.value = "";
+          if (eSel) eSel.value = "";
+          if (aSel) aSel.value = "";
+
+          renderBandDatabase();
+          return;
+        }
+
+        if (action === "sort-db") {
+          const col = btn.getAttribute("data-col");
+          if (col) {
+            if (dbFilters.sortCol === col) {
+              dbFilters.sortDir = dbFilters.sortDir === "asc" ? "desc" : "asc";
+            } else {
+              dbFilters.sortCol = col;
+              dbFilters.sortDir = "asc";
             }
-            case "quick-theme": {
-              const isCurrentlyLight = document.documentElement.classList.contains("light");
-              setThemePreference(isCurrentlyLight ? "dark" : "light");
-              break;
-            }
-            case "open-rules": {
-              const m = document.getElementById("modal-rules");
-              if (m) m.classList.remove("hm-hidden");
-              break;
-            }
-            case "close-modals": {
-              document.querySelectorAll(".hm-modal-backdrop").forEach((m) => m.classList.add("hm-hidden"));
-              break;
-            }
-            case "close-modal-backdrop": {
-              if (e.target === targetEl) {
-                targetEl.classList.add("hm-hidden");
+            renderBandDatabase();
+          }
+          return;
+        }
+
+        if (action === "toggle-pref") {
+          const prefKey = btn.getAttribute("data-pref");
+          if (prefKey && Object.prototype.hasOwnProperty.call(prefs, prefKey)) {
+            prefs[prefKey] = !prefs[prefKey];
+            saveJson(STORAGE_KEYS.PREFS, prefs);
+
+            if (prefKey === "hardMode") {
+              const round = getCurrentRound();
+              const maxG = getMaxGuesses();
+              if (round.status === "playing" && round.guesses.length >= maxG) {
+                const target = getTargetBand();
+                round.status = "lost";
+                syncRoundCompletionRecord(round, gameMode);
+                saveCurrentRound();
+                showToast(`It was ${target.name}`, true);
               }
-              break;
             }
-            case "dismiss-toast": {
-              const tc = document.getElementById("toast-container");
-              if (tc) tc.innerHTML = "";
-              break;
-            }
-            case "set-mode": {
-              const mode = targetEl.getAttribute("data-mode");
-              if (mode === "daily" || mode === "unlimited") {
-                gameMode = mode;
-                saveJson(STORAGE_KEYS.MODE, gameMode);
-                hideAutocomplete();
-                updateTabUI();
-                updateGameChrome();
-                renderGuessesLedger(false);
-              }
-              break;
-            }
-            case "give-up": {
-              giveUpRound();
-              break;
-            }
-            case "give-up-and-unlock": {
-              giveUpRound();
+
+            syncSettingsUI();
+            updateGameChrome();
+            if (activeTab === "database") {
               renderBandDatabase();
-              break;
             }
-            case "new-round": {
-              startNewRound(false);
-              break;
-            }
-            case "submit-guess": {
-              submitGuess();
-              break;
-            }
-            case "pick-autocomplete": {
-              const bandName = targetEl.getAttribute("data-band-name") || "";
-              const input = document.getElementById("guess-input");
-              if (input) input.value = bandName;
-              submitGuess(bandName);
-              break;
-            }
-            case "open-band-profile": {
-              const bId = targetEl.getAttribute("data-band-id");
-              if (bId !== null) openBandProfileModal(bId);
-              break;
-            }
-            case "toggle-bookmark": {
-              const bName = targetEl.getAttribute("data-band-name");
-              if (bName) {
-                toggleBookmarkBand(bName);
-                const modal = document.getElementById("modal-band-profile");
-                const bandObj = BANDS.find((b) => b.name === bName);
-                if (modal && !modal.classList.contains("hm-hidden") && bandObj) {
-                  openBandProfileModal(bandObj.id);
-                }
-              }
-              break;
-            }
-            case "guess-from-dossier": {
-              const bName = targetEl.getAttribute("data-band-name") || "";
-              document.querySelectorAll(".hm-modal-backdrop").forEach((m) => m.classList.add("hm-hidden"));
-              switchTab("play");
-              submitGuess(bName);
-              break;
-            }
-            case "share-result": {
-              const shareText = buildShareText();
-              let copied = false;
-              try {
-                const ta = document.createElement("textarea");
-                ta.value = shareText;
-                ta.setAttribute("readonly", "");
-                ta.style.position = "fixed";
-                ta.style.opacity = "0";
-                document.body.appendChild(ta);
-                ta.select();
-                copied = document.execCommand("copy");
-                document.body.removeChild(ta);
-              } catch (_err) {
-                copied = false;
-              }
-              showToast(
-                copied ? "Result copied to clipboard." : "Could not copy automatically.",
-                !copied
-              );
-              break;
-            }
-            case "sort-db": {
-              const col = targetEl.getAttribute("data-col");
-              if (col) {
-                if (dbFilters.sortCol === col) {
-                  dbFilters.sortDir = dbFilters.sortDir === "asc" ? "desc" : "asc";
-                } else {
-                  dbFilters.sortCol = col;
-                  dbFilters.sortDir = col === "debut" ? "desc" : "asc";
-                }
-                renderBandDatabase();
-              }
-              break;
-            }
-            case "filter-tag": {
-              const tType = targetEl.getAttribute("data-tag-type");
-              const tLabel = targetEl.getAttribute("data-tag-label");
-              if (tType && tLabel) {
-                toggleTagFilter(tType, tLabel);
-              }
-              break;
-            }
-            case "remove-tag-filter": {
-              const idx = Number(targetEl.getAttribute("data-tag-index"));
-              if (!Number.isNaN(idx) && idx >= 0 && idx < dbFilters.tags.length) {
-                dbFilters.tags.splice(idx, 1);
-                renderBandDatabase();
-              }
-              break;
-            }
-            case "clear-db-filters": {
-              dbFilters.search = "";
-              dbFilters.country = "";
-              dbFilters.era = "";
-              dbFilters.active = "";
-              dbFilters.tags = [];
-              const sEl = document.getElementById("db-search-input");
-              const cEl = document.getElementById("db-country-filter");
-              const eEl = document.getElementById("db-era-filter");
-              const aEl = document.getElementById("db-active-filter");
-              if (sEl) sEl.value = "";
-              if (cEl) cEl.value = "";
-              if (eEl) eEl.value = "";
-              if (aEl) aEl.value = "";
-              renderBandDatabase();
-              break;
-            }
-            case "export-data": {
-              exportPlayerDataJson();
-              break;
-            }
-            case "prompt-clear-data": {
-              const bar = document.getElementById("data-confirm-clear-bar");
-              if (bar) bar.classList.remove("hm-hidden");
-              break;
-            }
-            case "cancel-clear-data": {
-              const bar = document.getElementById("data-confirm-clear-bar");
-              if (bar) bar.classList.add("hm-hidden");
-              break;
-            }
-            case "confirm-clear-data": {
-              playerData = normalizePlayerData(DEFAULT_PLAYER_DATA);
-              saveJson(STORAGE_KEYS.PLAYER_DATA, playerData);
-              const bar = document.getElementById("data-confirm-clear-bar");
-              if (bar) bar.classList.add("hm-hidden");
-              renderDataTab();
-              showToast("Cleared saved player data.", false);
-              break;
-            }
-            case "toggle-pref": {
-              const pKey = targetEl.getAttribute("data-pref");
-              if (pKey) togglePreference(pKey);
-              break;
-            }
-            case "set-theme": {
-              const th = targetEl.getAttribute("data-theme");
-              if (th) setThemePreference(th);
-              break;
-            }
-            case "settings-restart-round": {
-              startNewRound(true);
-              switchTab("play");
-              break;
-            }
-            case "reset-preferences": {
-              prefs = Object.assign({}, DEFAULT_PREFS);
-              saveJson(STORAGE_KEYS.PREFS, prefs);
-              applyTheme();
-              syncSettingsUI();
-              updateTabUI();
-              updateGameChrome();
-              renderGuessesLedger(false);
-              if (activeTab === "database" && !isDatabaseLocked()) {
-                renderBandDatabase();
-              }
-              showToast("Preferences reset to defaults.", false);
-              break;
-            }
+          }
+          return;
+        }
+
+        if (action === "reset-preferences") {
+          prefs = Object.assign({}, DEFAULT_PREFS);
+          saveJson(STORAGE_KEYS.PREFS, prefs);
+          applyTheme();
+          syncSettingsUI();
+          updateGameChrome();
+          if (activeTab === "database") {
+            renderBandDatabase();
+          }
+          showToast("Preferences reset.", false);
+          return;
+        }
+      }
+
+      function initApp() {
+        populateCountryFilter();
+        applyTheme();
+        syncSettingsUI();
+        updateGameChrome();
+
+        document.addEventListener("click", handleGlobalClick);
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeAllModals();
+            hideAutocomplete();
           }
         });
 
         const guessInput = document.getElementById("guess-input");
         if (guessInput) {
-          guessInput.addEventListener("input", function () {
-            dropdownIndex = 0;
-            renderAutocompleteDropdown();
+          guessInput.addEventListener("input", () => {
+            updateAutocomplete();
           });
-          guessInput.addEventListener("keydown", function (e) {
-            const dd = document.getElementById("autocomplete-dropdown");
-            const ddOpen = dd && !dd.classList.contains("hm-hidden") && dropdownMatches.length > 0;
 
-            if (e.key === "ArrowDown" && ddOpen) {
-              e.preventDefault();
-              dropdownIndex = (dropdownIndex + 1) % dropdownMatches.length;
-              renderAutocompleteDropdown();
-            } else if (e.key === "ArrowUp" && ddOpen) {
-              e.preventDefault();
-              dropdownIndex = (dropdownIndex - 1 + dropdownMatches.length) % dropdownMatches.length;
-              renderAutocompleteDropdown();
-            } else if (e.key === "Enter") {
-              e.preventDefault();
-              if (ddOpen && dropdownIndex >= 0 && dropdownMatches[dropdownIndex]) {
-                const chosen = dropdownMatches[dropdownIndex].name;
-                guessInput.value = chosen;
-                submitGuess(chosen);
-              } else {
-                submitGuess();
+          guessInput.addEventListener("focus", () => {
+            updateAutocomplete();
+          });
+
+          guessInput.addEventListener("keydown", (e) => {
+            if (dropdownMatches.length > 0) {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                dropdownIndex = (dropdownIndex + 1) % dropdownMatches.length;
+                const items = document.querySelectorAll("#autocomplete-dropdown .hm-dd-item");
+                items.forEach((el, i) => el.classList.toggle("selected", i === dropdownIndex));
+                return;
               }
-            } else if (e.key === "Escape") {
-              hideAutocomplete();
+              if (e.key === "ArrowUp") {
+                e.preventDefault();
+                dropdownIndex =
+                  (dropdownIndex - 1 + dropdownMatches.length) % dropdownMatches.length;
+                const items = document.querySelectorAll("#autocomplete-dropdown .hm-dd-item");
+                items.forEach((el, i) => el.classList.toggle("selected", i === dropdownIndex));
+                return;
+              }
+            }
+
+            if (e.key === "Enter") {
+              e.preventDefault();
+              submitGuess();
             }
           });
         }
 
-        document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape") {
-            document.querySelectorAll(".hm-modal-backdrop").forEach((m) => m.classList.add("hm-hidden"));
-            hideAutocomplete();
-          }
-        });
-
         const dbSearch = document.getElementById("db-search-input");
         if (dbSearch) {
-          dbSearch.addEventListener("input", function () {
-            dbFilters.search = dbSearch.value;
+          dbSearch.addEventListener("input", (e) => {
+            dbFilters.search = e.target.value || "";
             renderBandDatabase();
           });
         }
 
         const dbCountry = document.getElementById("db-country-filter");
         if (dbCountry) {
-          dbCountry.addEventListener("change", function () {
-            dbFilters.country = dbCountry.value;
+          dbCountry.addEventListener("change", (e) => {
+            dbFilters.country = e.target.value || "";
             renderBandDatabase();
           });
         }
 
         const dbEra = document.getElementById("db-era-filter");
         if (dbEra) {
-          dbEra.addEventListener("change", function () {
-            dbFilters.era = dbEra.value;
+          dbEra.addEventListener("change", (e) => {
+            dbFilters.era = e.target.value || "";
             renderBandDatabase();
           });
         }
 
         const dbActive = document.getElementById("db-active-filter");
         if (dbActive) {
-          dbActive.addEventListener("change", function () {
-            dbFilters.active = dbActive.value;
+          dbActive.addEventListener("change", (e) => {
+            dbFilters.active = e.target.value || "";
             renderBandDatabase();
           });
         }
-
-        const importInput = document.getElementById("input-import-data");
-        if (importInput) {
-          importInput.addEventListener("change", function (e) {
-            const file = e.target && e.target.files && e.target.files[0];
-            if (file) {
-              importPlayerDataJson(file);
-              e.target.value = "";
-            }
-          });
-        }
-
-        if (window.matchMedia) {
-          const mq = window.matchMedia("(prefers-color-scheme: dark)");
-          const onSystemChange = function () {
-            if (prefs.theme === "system") {
-              applyTheme();
-              if (activeTab === "database" && !isDatabaseLocked()) {
-                renderBandDatabase();
-              }
-            }
-          };
-          if (typeof mq.addEventListener === "function") {
-            mq.addEventListener("change", onSystemChange);
-          } else if (typeof mq.addListener === "function") {
-            mq.addListener(onSystemChange);
-          }
-        }
       }
 
-      function init() {
-        persistAllState();
-        applyTheme();
-        syncSettingsUI();
-        populateCountryFilterOptions();
-        bindEvents();
-        updateTabUI();
-        updateGameChrome();
-        renderGuessesLedger(false);
-        renderDataTab();
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
       }
-
-      window.addEventListener("beforeunload", persistAllState);
-      window.addEventListener("pagehide", persistAllState);
-
-      init();
     })();
   </script>
 </body>
