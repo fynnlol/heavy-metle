@@ -2611,7 +2611,17 @@
           return;
         }
         const guessedSet = new Set(round.guesses);
-        const matches = BANDS.filter((b) => !guessedSet.has(b.id) && (normText(b.name).includes(q) || normText(b.country).includes(q) || b.genres.some((g) => normText(g).includes(q)))).slice(0, 8);
+        const matches = BANDS
+          .filter((b) => !guessedSet.has(b.id) && normText(b.name).includes(q))
+          .sort((a, b) => {
+            const an = normText(a.name);
+            const bn = normText(b.name);
+            const aExact = an === q ? 0 : an.startsWith(q) ? 1 : 2;
+            const bExact = bn === q ? 0 : bn.startsWith(q) ? 1 : 2;
+            if (aExact !== bExact) return aExact - bExact;
+            return a.name.localeCompare(b.name);
+          })
+          .slice(0, 8);
         if (!matches.length) {
           hideAutocomplete();
           return;
