@@ -598,7 +598,7 @@
           <button type="button" id="btn-give-up" class="hm-btn hm-btn-danger" data-action="give-up">
             Give Up
           </button>
-          <button type="button" class="hm-btn" data-action="new-round">
+          <button type="button" id="btn-new-round" class="hm-btn" data-action="new-round">
             Go again
           </button>
         </div>
@@ -1158,6 +1158,7 @@
         ["Decalius", ["DSBM"], ["Black Metal"], "Mexico", 2016, "Yes", ["Depression", "Suicide", "Loneliness"], "Dehumanizing Loneliness", ""],
         ["Deeds Of Flesh", ["Brutal Death Metal", "Technical Death Metal"], ["Death Metal"], "United States", 1993, "Yes", ["Death", "Darkness", "Depravity", "Torture", "Science fiction"], "Path of the Weakening", ""],
         ["Defeated Sanity", ["Brutal Death Metal", "Technical Death Metal"], ["Death Metal"], "Germany", 1993, "Yes", ["Society", "Nihilism", "Mysticism", "Delusions", "Gore", "Murder"], "Psalms of the Moribund", ""],
+        ["Deftones", ["Alternative Metal", "Post Metal"], ["Alternative Metal", "Post Metal"], "United States", 1988, "Yes", ["Struggle", "Emotions", "Introspection", "Sex"], "White Pony", ""],
         ["Deicide", ["Death Metal"], ["Death Metal"], "United States", 1989, "Yes", ["Satanism", "Anti-Christianity", "Death", "Blasphemy", "Hatred"], "Deicide", ""],
         ["Demilich", ["Technical Death Metal"], ["Death Metal"], "Finland", 1990, "Yes", ["Abstract", "Anti-religion", "Death", "Gore", "Horror"], "Nespithe", ""],
         ["Demolition Hammer", ["Thrash Metal", "Groove Metal"], ["Thrash Metal"], "United States", 1987, "Yes", ["Natural disasters", "Violence", "Filth", "Insanity", "Diseases"], "Epidemic of Violence", ""],
@@ -1179,6 +1180,7 @@
         ["Dødsferd", ["Black Metal"], ["Black Metal"], "Greece", 2001, "Yes", ["Misanthropy", "Death", "Anti-humanism", "Anti-religion", "Hatred"], "Cursing Your Will to Live", ""],
         ["Doomsword", ["Heavy Metal", "Epic Doom Metal"], ["Heavy Metal", "Doom Metal"], "Italy", 1997, "Yes", ["Fantasy", "History", "Mythology", "War"], "Resound the Horn", ""],
         ["Draconian", ["Gothic Metal", "Death Metal"], ["Doom Metal", "Death Metal"], "Sweden", 1994, "Yes", ["Anti-religion", "Death", "Depression", "Love", "Misanthropy"], "Under a Godless Veil", ""],
+        ["Dragged into Sunlight", ["Black Metal", "Death Metal", "Doom Metal"], ["Black Metal", "Death Metal", "Doom Metal"], "England", 2006, "Yes", ["Hatred", "Death", "Misanthropy", "Depression"], "Hatred for Mankind", ""],
         ["Dragonforce", ["Power Metal"], ["Power Metal"], "England", 2001, "Yes", ["Fantasy", "Battles", "Strength", "Science fiction", "Video games"], "Inhuman Rampage", ""],
         ["Dream Theater", ["Progressive Metal"], ["Progressive Metal"], "United States", 1988, "Yes", ["Introspection", "Disorders", "Philosophy", "Emotions", "Addiction"], "Images and Words", ""],
         ["Drudkh", ["Black Metal"], ["Black Metal"], "Ukraine", 2002, "Yes", ["Nature", "History", "Folklore", "Poetry"], "Кров у наших криницях", ""],
@@ -1388,11 +1390,13 @@
         ["Primal Fear", ["Speed Metal", "Power Metal"], ["Speed Metal", "Power Metal"], "Germany", 1997, "Yes", ["Science fiction", "Fantasy", "Metal"], "Primal Fear", ""],
         ["Primitive Man", ["Sludge Metal", "Death Metal", "Noise"], ["Doom Metal", "Death Metal"], "United States", 2012, "Yes", ["Hatred", "Misanthropy"], "Caustic", ""],
         ["Primordial", ["Folk Black Metal"], ["Folk Metal", "Black Metal"], "Ireland", 1991, "Yes", ["Heritage", "History", "Struggle"], "To the Nameless Dead", ""],
+        ["Primus", ["Funk Metal", "Avant Garde Metal"], ["Alternative Metal", "Avant Garde Metal"], "United States", 1984, "Yes", ["Humor", "Absurdism", "Stories"], "Frizzle Fry", ""],
         ["Profanatica", ["Blackened Death Metal"], ["Black Metal", "Death Metal"], "United States", 1990, "Yes", ["Anti-Christianity", "Blasphemy", "Desecration", "Perversion"], "Profanatitas de domonatia", ""],
         ["Psychonaut 4", ["DSBM"], ["Black Metal"], "Georgia", 2010, "Yes", ["Depression", "Drugs", "Alcohol", "Sex", "Hopelessness", "Suicide"], "Neurasthenia", ""],
         ["Pungent Stench", ["Death Metal"], ["Death Metal"], "Austria", 1988, "Yes", ["Perversion", "Molestation", "Death", "Depravity", "Gore", "Humor"], "Been Caught Buttering", ""],
         ["Queensrÿche", ["Progressive Power Metal"], ["Progressive Metal", "Power Metal"], "United States", 1982, "Yes", ["Fantasy", "Technology", "Love", "Politics", "Humanity"], "Operation: Mindcrime", ""],
         ["Rage", ["Speed Metal", "Power Metal"], ["Heavy Metal", "Power Metal"], "Germany", 1986, "Yes", ["Humanity", "Relationships", "Science fiction", "Horror", "Fantasy"], "Perfect Man", ""],
+        ["Rage Against the Machine", ["Alternative Metal", "Funk Metal"], ["Alternative Metal"], "United States", 1991, "No", ["Anti-capitalism", "Left wing", "Politics", "Anti-fascism"], "Rage Against the Machine", ""],
         ["Rammstein", ["Industrial Metal", "Alternative Metal"], ["Industrial Metal", "Alternative Metal"], "Germany", 1994, "Yes", ["Sex", "Taboo", "Isolation", "German history", "Literature"], "Mutter", ""],
         ["Rata Blanca", ["Heavy Metal", "Power Metal"], ["Heavy Metal", "Power Metal"], "Argentina", 1985, "Yes", ["Fantasy", "Music", "Society", "Love"], "Magos, espadas y rosas", ""],
         ["Ravage", ["Speed Metal", "Power Metal"], ["Speed Metal", "Power Metal"], "United States", 1995, "Yes", ["Destruction", "War"], "The End of Tomorrow", ""],
@@ -1697,6 +1701,7 @@
         "Decalius": "Mexican depressive black metal project trading theatrics for raw, agonizingly repetitive melody.",
         "Deeds Of Flesh": "California brutal/tech death metal institution known for relentless velocity and intricate guitar interplay.",
         "Defeated Sanity": "Berlin technical brutal death band celebrated for jazz-tinged drum fills and hyper-dense riffing.",
+        "Deftones": "Sacramento innovators blending heavy alternative metal riffs with shoegaze atmosphere and dreamy dynamics.",
         "Deicide": "Tampa death metal veterans built on Glen Benton's double-tracked vocals and overt anti-Christian provocation.",
         "Demilich": "Kuopio technical death metal cult band famous for cavernous croaked vocals and off-kilter sci-fi riffing.",
         "Demolition Hammer": "Bronx thrash/groove bruisers whose pummeling riffs and nihilistic edge hit peak force on Tortured Existence.",
@@ -1718,6 +1723,7 @@
         "Dødsferd": "Athens black metal project channeling misanthropy, bleakness, and raw DIY defiance.",
         "Doomsword": "Milanese epic heavy/doom band celebrating ancient battles, steel, and heroic melancholy.",
         "Draconian": "Säffle gothic doom-death band pairing growling depths with haunting, sorrowful clean vocals.",
+        "Dragged into Sunlight": "Liverpool extreme metal collective fusing blackened death-doom with suffocating misanthropy and harsh noise.",
         "Dragonforce": "London power metal speedsters famous for hyper-melodic twin-guitar fireworks and arcade-fantasy energy.",
         "Dream Theater": "New York progressive metal architects renowned for virtuosic musicianship, sprawling suites, and devoted fans.",
         "Drudkh": "Kharkiv atmospheric black metal act evoking misty forests, Ukrainian history, and poetic solitude.",
@@ -1927,11 +1933,13 @@
         "Primal Fear": "Stuttgart power/speed metal band delivering gleaming double-bass drive and soaring vocals.",
         "Primitive Man": "Denver sludge-doom-noise trio crafting some of modern metal's most punishing misanthropy.",
         "Primordial": "Dublin folk-black metal band channeling Celtic history, defiance, and towering vocal gravitas.",
+        "Primus": "California funk-metal eccentrics fronted by Les Claypool, famed for slap-bass grooves and absurdist storytelling.",
         "Profanatica": "American blackened death metal cult act built on sleazy, blasphemous, minimal riffing.",
         "Psychonaut 4": "Tbilisi depressive black metal band pairing raw agony with haunting, melodic hooks.",
         "Pungent Stench": "Vienna death metal provocateurs mixing sick humor, grooves, and transgressive themes.",
         "Queensrÿche": "Bellevue progressive metal pioneers who elevated concept storytelling and intricate arrangements.",
         "Rage": "Herne speed/power metal stalwarts balancing sharp riffing with symphonic and thrash detours.",
+        "Rage Against the Machine": "Los Angeles rap-metal/funk-metal revolutionaries pairing Tom Morello's inventive guitar work with fiercely political lyricism.",
         "Rammstein": "Berlin Neue Deutsche Härte sextet famous for martial synth-riffing and massive industrial pyrotechnics.",
         "Rata Blanca": "Buenos Aires neoclassical heavy/power metal band bringing arena-sized melodies to Latin America.",
         "Ravage": "Boston speed/power metal band crafting crisp, galloping riffs and traditional steel.",
@@ -2480,6 +2488,12 @@
         const giveUpBtn = document.getElementById("btn-give-up");
         if (giveUpBtn) giveUpBtn.classList.toggle("hm-hidden", isFinished);
 
+        const newRoundBtn = document.getElementById("btn-new-round");
+        if (newRoundBtn) {
+          const dailyLocked = gameMode === "daily" && isFinished;
+          newRoundBtn.classList.toggle("hm-hidden", dailyLocked);
+        }
+
         const input = document.getElementById("guess-input");
         const submitBtn = document.getElementById("btn-submit-guess");
         if (input) input.disabled = isFinished;
@@ -2503,6 +2517,7 @@
         const titleText = round.status === "won"
           ? `Solved in ${round.guesses.length} ${round.guesses.length === 1 ? "guess" : "guesses"}`
           : round.status === "gave_up" ? "Round forfeited" : "Out of guesses";
+        const isDailyLocked = gameMode === "daily";
 
         card.classList.remove("hm-hidden");
         card.innerHTML = `
@@ -2516,10 +2531,13 @@
                 </span>
               </div>
               ${target.popularRelease ? `<div class="hm-text-secondary" style="font-size: 12px;">Notable release: <strong>${escapeHtml(target.popularRelease)}</strong></div>` : ""}
+              ${isDailyLocked ? `<div class="hm-text-muted" style="font-size: 12px;">Daily completed! Come back tomorrow for a new band, or play Unlimited anytime.</div>` : ""}
             </div>
             <div class="flex-row-wrap">
               <button type="button" class="hm-btn" data-action="open-band-profile" data-band-id="${target.id}">Band Profile</button>
-              <button type="button" class="hm-btn hm-btn-accent" data-action="new-round">Go again</button>
+              ${isDailyLocked
+                ? `<button type="button" class="hm-btn hm-btn-accent" data-action="set-mode" data-mode="unlimited">Play Unlimited</button>`
+                : `<button type="button" class="hm-btn hm-btn-accent" data-action="new-round">Go again</button>`}
             </div>
           </div>
         `;
@@ -2712,6 +2730,11 @@
         const input = document.getElementById("guess-input");
         if (input) input.value = "";
         if (gameMode === "daily") {
+          if (dailyState.status !== "playing") {
+            showToast("Today's Daily game is already complete. Come back tomorrow or play Unlimited!", true);
+            openBandProfileModal(dailyState.targetId);
+            return;
+          }
           const day = getLocalDayKey();
           const dIdx = getDailyBandIndex();
           dailyState = { dayKey: day, roundId: `daily-${day}-${dIdx}-${Date.now()}`, targetId: dIdx, guesses: [], status: "playing" };
@@ -2724,6 +2747,17 @@
           saveJson(STORAGE_KEYS.UNLIMITED, unlimitedState);
           updateGameChrome();
           showToast("New mystery band loaded.", false);
+        }
+      }
+
+      function setGameMode(nextMode) {
+        if (nextMode !== "daily" && nextMode !== "unlimited") return;
+        gameMode = nextMode;
+        saveJson(STORAGE_KEYS.MODE, gameMode);
+        hideAutocomplete();
+        updateGameChrome();
+        if (gameMode === "daily" && dailyState.status !== "playing") {
+          openBandProfileModal(dailyState.targetId);
         }
       }
 
@@ -3064,6 +3098,7 @@
           "Decalius": "https://cdn.sonemic.net/i/600/w/58f266a69850fe439316cb6dc2a85a0a/11424480/decalius-dehumanizing-loneliness-Cover-Art.jpg",
           "Deeds Of Flesh": "https://cdn.sonemic.net/i/600/w/d8b3382c8998a5524ed2f1714640367c/6957396/deeds-of-flesh-path-of-the-weakening-Cover-Art.jpg",
           "Defeated Sanity": "https://cdn.sonemic.net/i/600/w/717ef252b65ddd4cb92cc9e5ac511ef4/5207492/defeated-sanity-psalms-of-the-moribund-Cover-Art.jpg",
+          "Deftones": "https://cdn.sonemic.net/i/600/w/ddcdc218f0bef4a8b6aa7d9723ca7a3b/10815106/deftones-white-pony-Cover-Art.jpg",
           "Deicide": "https://cdn.sonemic.net/i/600/w/2a2e1cf1ce3a07eddb38338f362e027f/10415413/deicide-deicide-Cover-Art.jpg",
           "Demilich": "https://cdn.sonemic.net/i/600/w/6e4e82cb39813304cf174363547cb817/11253492/demilich-nespithe-Cover-Art.jpg",
           "Demolition Hammer": "https://cdn.sonemic.net/i/600/w/165b4789100bb77069a00e8e87d07f4a/2067444/demolition-hammer-epidemic-of-violence-Cover-Art.jpg",
@@ -3085,6 +3120,7 @@
           "Dødsferd": "https://cdn.sonemic.net/i/600/w/ba94d07ef41b877364857e76a3f56b13/2033793/dodsferd-cursing-your-will-to-live-Cover-Art.jpg",
           "Doomsword": "https://cdn.sonemic.net/i/600/w/5515cc1557192c8ddd8345fb3aaaac00/12420958/doomsword-resound-the-horn-Cover-Art.png",
           "Draconian": "https://cdn.sonemic.net/i/600/w/fe18ed98bb3b7e4e17702844f94b8307/9570122/draconian-under-a-godless-veil-Cover-Art.jpg",
+          "Dragged into Sunlight": "https://cdn.sonemic.net/i/600/w/424567e2fd69d85f4d1e29e3a676fa8e/9953110/dragged-into-sunlight-hatred-for-mankind-Cover-Art.jpg",
           "Dragonforce": "https://cdn.sonemic.net/i/600/w/dfa9ee533fb4fca612eabffa4920ea24/2705363/dragonforce-inhuman-rampage-Cover-Art.jpg",
           "Dream Theater": "https://cdn.sonemic.net/i/600/w/b697ddbd7197753b0974daf1feb8ff48/6101057/dream-theater-images-and-words-Cover-Art.jpg",
           "Drudkh": "https://cdn.sonemic.net/i/600/w/105ff34bd1fdbbeef57f26d499fe5255/4971030/drudkh-%D0%BA%D1%80%D0%BE%D0%B2-%D1%83-%D0%BD%D0%B0%D1%88%D0%B8%D1%85-%D0%BA%D1%80%D0%B8%D0%BD%D0%B8%D1%86%D1%8F%D1%85-Cover-Art.jpg",
@@ -3294,11 +3330,13 @@
           "Primal Fear": "https://cdn.sonemic.net/i/600/w/8235c19271373cc2760f04e334b1fa8f/1919800/primal-fear-primal-fear-Cover-Art.jpg",
           "Primitive Man": "https://cdn.sonemic.net/i/600/w/5be1b6c4169891651c5ea51e26045320/6627397/primitive-man-caustic-Cover-Art.jpg",
           "Primordial": "https://cdn.sonemic.net/i/600/w/de760ae10d2fc11d4cc22dffb28f3a1c/5912859/primordial-to-the-nameless-dead-Cover-Art.jpg",
+          "Primus": "https://cdn.sonemic.net/i/600/w/998c9d6d721eec7adc73640ee27cfb2e/14886815/primus-frizzle-fry-Cover-Art.jpg",
           "Profanatica": "https://cdn.sonemic.net/i/600/w/537899c984c6d7f79dca745cf4c98536/1890861/profanatica-profanatitas-de-domonatia-Cover-Art.jpg",
           "Psychonaut 4": "https://cdn.sonemic.net/i/600/w/d8e6fbc275b2ccc2f47fb07d92470ca8/6371286/psychonaut-4-neurasthenia-Cover-Art.jpg",
           "Pungent Stench": "https://cdn.sonemic.net/i/600/w/cb9d00377037e3b10feac0c3aed17990/1737607/pungent-stench-been-caught-buttering-Cover-Art.jpg",
           "Queensrÿche": "https://cdn.sonemic.net/i/600/w/74f2b92d9cca04cc763b52092002cfbd/2515810/queensryche-operation-mindcrime-Cover-Art.jpg",
           "Rage": "https://cdn.sonemic.net/i/600/w/0e38dd542d7b8be8181775c4c887a382/6799559/rage-perfect-man-Cover-Art.jpg",
+          "Rage Against the Machine": "https://cdn.sonemic.net/i/600/w/501c37f5e60637cb78ca4e880f4d6462/11966192/rage-against-the-machine-rage-against-the-machine-Cover-Art.jpg",
           "Rammstein": "https://cdn.sonemic.net/i/600/w/64bb7e12a640ac77cba232b3ed423016/3105438/rammstein-mutter-Cover-Art.jpg",
           "Rata Blanca": "https://cdn.sonemic.net/i/600/w/d87fcaaa70c1eaab56eb061789b14a71/8472511/rata-blanca-magos-espadas-y-rosas-Cover-Art.jpg",
           "Ravage": "https://cdn.sonemic.net/i/600/w/43e4c755b90efe782ab5446f4ff79bb3/2710243/ravage-the-end-of-tomorrow-Cover-Art.jpg",
