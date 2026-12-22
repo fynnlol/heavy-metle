@@ -12,9 +12,9 @@
 
       /* Dark Mode Tokens */
       --bg-page: #000000;
-      --bg-surface: #151515;
+      --bg-surface: rgba(21, 21, 21, 0.52);
       --bg-surface-2: #000000;
-      --bg-elevated: #151515;
+      --bg-elevated: rgba(21, 21, 21, 0.72);
       --text-primary: #ffffff;
       --text-secondary: #ffffff;
       --text-muted: #d4d4d4;
@@ -76,6 +76,66 @@
       transition: background-color 0.16s ease, color 0.16s ease;
     }
 
+    body.daily-play-bg {
+      background-image: linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.58)), url("https://i.pinimg.com/736x/a8/84/5e/a8845ec7ee2edbae49ad72a6887619b6.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    html.light body.daily-play-bg {
+      background-image: linear-gradient(rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.58)), url("https://i.pinimg.com/736x/a8/84/5e/a8845ec7ee2edbae49ad72a6887619b6.jpg");
+    }
+
+    body.database-bg {
+      background-image: linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.58)), url("https://i.pinimg.com/736x/ae/25/d7/ae25d79110d494172b11541ba104fb70.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    html.light body.database-bg {
+      background-image: linear-gradient(rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.58)), url("https://i.pinimg.com/736x/ae/25/d7/ae25d79110d494172b11541ba104fb70.jpg");
+    }
+
+    body.unlimited-play-bg {
+      background-image: linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.58)), url("https://i.pinimg.com/736x/ef/55/c5/ef55c50cfff5d33b93e7295600730e2e.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    html.light body.unlimited-play-bg {
+      background-image: linear-gradient(rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.58)), url("https://i.pinimg.com/736x/ef/55/c5/ef55c50cfff5d33b93e7295600730e2e.jpg");
+    }
+
+    body.data-bg {
+      background-image: linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.58)), url("https://i.pinimg.com/736x/f1/89/d3/f189d3cb9b9dad39fd75a6c97296feb1.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    html.light body.data-bg {
+      background-image: linear-gradient(rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.58)), url("https://i.pinimg.com/736x/f1/89/d3/f189d3cb9b9dad39fd75a6c97296feb1.jpg");
+    }
+
+    body.settings-bg {
+      background-image: linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.58)), url("https://i.pinimg.com/1200x/68/48/ba/6848ba5c53912d034d963691848c6d39.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    html.light body.settings-bg {
+      background-image: linear-gradient(rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.58)), url("https://i.pinimg.com/1200x/68/48/ba/6848ba5c53912d034d963691848c6d39.jpg");
+    }
+
     .hm-masthead {
       font-family: var(--font-display);
       font-size: clamp(2rem, 4.2vw, 2.55rem);
@@ -117,6 +177,8 @@
       top: 0;
       z-index: 30;
       background-color: var(--bg-surface);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border-subtle);
     }
 
@@ -149,6 +211,8 @@
 
     .hm-panel {
       background-color: var(--bg-surface);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border-subtle);
       border-radius: 0;
     }
@@ -473,6 +537,8 @@
       max-height: 88vh;
       overflow-y: auto;
       background-color: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--border-strong);
       border-radius: 0;
       padding: 16px;
@@ -2458,6 +2524,12 @@
           dbLockedScreen.classList.toggle("hm-hidden", !locked);
           dbUnlockedContent.classList.toggle("hm-hidden", locked);
         }
+
+        document.body.classList.toggle("daily-play-bg", activeTab === "play" && gameMode === "daily");
+        document.body.classList.toggle("unlimited-play-bg", activeTab === "play" && gameMode === "unlimited");
+        document.body.classList.toggle("database-bg", activeTab === "database");
+        document.body.classList.toggle("data-bg", activeTab === "data");
+        document.body.classList.toggle("settings-bg", activeTab === "settings");
       }
 
       function updateGameChrome() {
